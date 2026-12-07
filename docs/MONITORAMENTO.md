@@ -16,8 +16,8 @@ No ambiente local, use `http://localhost:8081` e a porta definida em `GRAFANA_PO
 O script `scripts/zabbix-bootstrap.py` cria automaticamente:
 
 - Grupo **Caixa Fácil**.
-- Host **Caixa Fácil — Produção** (`caixa-prod`): item HTTP agent `web.health.body` em `http://prod-web/api/health`, a cada 30 s.
-- Host **Caixa Fácil — Staging** (`caixa-staging`): mesmo item apontando para `staging-web`.
+- Host **Caixa Fácil — Produção** (`caixa-prod`): item HTTP agent `web.health.body` em `http://host.docker.internal:80/api/health`, a cada 30 s.
+- Host **Caixa Fácil — Staging** (`caixa-staging`): mesmo item apontando para `http://host.docker.internal:8080/api/health`.
 - Host **Caixa Fácil — VM** (`caixa-vm`): agente Zabbix 2 na porta 10050, template **Linux by Zabbix agent** (CPU, memória, disco, rede, processos).
 - Trigger de prioridade **Alta**: `API de produção indisponível` / `API de staging indisponível`.
   - Dispara se o corpo do health check não contiver `"status":"ok"` ou se não houver dados por 3 minutos.
