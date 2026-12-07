@@ -33,7 +33,9 @@ Dados:     2 turnos fechados + caixa aberto com 5 vendas e R$ 164,50 esperados
 
 1. **Subir o material no Teams**: `apresentacao/index.html`, o PDF da apresentação, `guia-aws/index.html` e o link do repositório.
 2. **Parar a instância depois da apresentação**: EC2 → Instances → `caixa-facil` → Instance state → Stop. Se não for usar mais, terminate e release o Elastic IP.
-3. Opcional: publicar o **Docs Site** do Postman (a collection pública já está no README).
+3. O **Docs Site** do Postman já está publicado: <https://caixa-facil-api.docs.buildwithfern.com>.
+
+**Documentação pública (Docs Site):** <https://caixa-facil-api.docs.buildwithfern.com>
 
 **Collection pública no GitHub:** [abrir a collection no GitHub](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json)
 

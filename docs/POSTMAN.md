@@ -56,16 +56,15 @@ npx newman run postman/CaixaFacil.postman_collection.json \
 
 O environment **Caixa Fácil — AWS Staging** já aponta para `http://77.112.137.230:8080`. A produção é `http://77.112.137.230` — use-a apenas se quiser testar contra ela, lembrando que a collection fecha o caixa ao final.
 
-## Publicar a documentação
+## Documentação publicada
 
-O requisito pede a documentação da API no Postman. Para publicar:
+A documentação da API está publicada no **Docs Site**:
 
-1. Abra a collection no Postman.
-2. Clique em **... → Publish docs** (ou **View documentation → Publish**).
-3. Escolha o workspace e confirme.
-4. Copie o link público e adicione ao README e ao documento do Teams.
+**<https://caixa-facil-api.docs.buildwithfern.com>**
 
-O Postman gera uma página com todas as pastas, exemplos de request/response, parâmetros e os testes executados.
+O site abre em qualquer navegador, **sem login no Postman**, e lista os 17 endpoints com descrições, parâmetros, exemplos de request/response e os testes da collection. Foi publicado pelo fluxo **Publish docs site → Fern**, com o domínio `caixa-facil-api.docs.buildwithfern.com`.
+
+Para atualizar a documentação depois de alterar a collection, use **Publish docs site** novamente; o Fern sincroniza a collection com o site.
 
 **Collection pública:** [abrir a collection no GitHub no Postman](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json)
 
