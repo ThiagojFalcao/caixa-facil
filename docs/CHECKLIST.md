@@ -20,7 +20,7 @@ Use este documento para conferir a entrega e montar o material do Teams. Deploy 
 | 12 | Zabbix monitorando o ambiente | ✅ | Host HTTP + host da VM; trigger `API de produção indisponível`; `scripts/zabbix-check.py` |
 | 13 | Grafana para gráficos e contêineres | ✅ | Dashboards provisionados `caixa-containers` e `caixa-host`; Prometheus + Docker Exporter + cAdvisor + Node Exporter |
 | 14 | Postman com testes de API | ✅ | Collection com 17 requests e 38 asserções; Newman 0 falhas |
-| 15 | Postman como documentação da API | ✅ | Collection documentada + [collection pública 17/38/0](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json) |
+| 15 | Postman como documentação da API | ✅ | [Docs Site público](https://caixa-facil-api.docs.buildwithfern.com) + [collection 17/38/0](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json) |
 | 16 | Apresentação em sala + documentação no Teams | ⏳ | `apresentacao/index.html`, `guia-aws/index.html`, `docs/APRESENTACAO.md`; upload no Teams |
 | 17 | Dados fictícios para demonstração | ✅ | `scripts/seed-demo.mjs` criou 2 turnos fechados + caixa aberto com 5 vendas, sangria e suprimento |
 
@@ -57,6 +57,8 @@ average response time: 137ms
 ```
 
 Arquivo: `postman/CaixaFacil.postman_collection.json`.
+
+**Documentação pública (Docs Site):** <https://caixa-facil-api.docs.buildwithfern.com>
 
 **Collection pública:** [abrir a collection no GitHub no Postman](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json)
 
@@ -125,7 +127,7 @@ Script: `scripts/seed-demo.mjs` · reset: `scripts/reset-demo.sql`.
 
 1. Subir o material no Teams (HTML/PDF da apresentação, guia e link do repositório).
 2. Parar a instância após a apresentação.
-3. Opcional: publicar o **Docs Site** do Postman (o link da execução já está no README).
+3. O **Docs Site** do Postman já está publicado: <https://caixa-facil-api.docs.buildwithfern.com>.
 4. Opcional: remover a regra SSH `0.0.0.0/0` e deixar somente o seu IP.
 
 ## Links para o Teams
@@ -135,7 +137,7 @@ Script: `scripts/seed-demo.mjs` · reset: `scripts/reset-demo.sql`.
 - Staging: `http://77.112.137.230:8080`
 - Zabbix: `http://77.112.137.230:8081`
 - Grafana: `http://77.112.137.230:3000`
-- Documentação Postman: [collection pública 17/38/0](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json)
+- Documentação Postman: [Docs Site público](https://caixa-facil-api.docs.buildwithfern.com) e [collection 17/38/0](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json)
 - Apresentação HTML: `apresentacao/index.html`
 - Guia de deploy: `guia-aws/index.html`
 - Roteiro: `docs/APRESENTACAO.md`
