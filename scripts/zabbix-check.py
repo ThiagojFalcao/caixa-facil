@@ -51,6 +51,15 @@ items = rpc(
         "selectHosts": ["host", "name"],
     },
 )
+agent_items = rpc(
+    "item.get",
+    {
+        "output": ["name", "key_", "lastvalue", "lastclock", "status", "error", "state"],
+        "hostids": host_ids,
+        "filter": {"key_": ["agent.ping"]},
+        "selectHosts": ["host", "name"],
+    },
+)
 triggers = rpc(
     "trigger.get",
     {
@@ -80,6 +89,14 @@ for item in items:
         f"status={item['status']} erro={item['error']!r}"
     )
 
+print("\nAGENTE ZABBIX (agent.ping)")
+for item in agent_items:
+    item_host = item["hosts"][0]["host"] if item.get("hosts") else "?"
+    print(
+        f"- {item_host}: valor={item['lastvalue']!r} estado={item['state']} "
+        f"status={item['status']} erro={item['error']!r}"
+    )
+
 print("\nTRIGGERS DO PROJETO")
 for trigger in triggers:
     if "API" not in trigger["description"]:
@@ -92,5 +109,5 @@ for trigger in triggers:
     )
 
 print("\nResumo:")
-print(f"  hosts={len(hosts)} itens={len(items)} triggers_do_projeto="
-      f"{sum(1 for t in triggers if 'API' in t['description'])}")
+print(f"  hosts={len(hosts)} itens={len(items)} agentes={len(agent_items)} "
+      f"triggers_do_projeto={sum(1 for t in triggers if 'API' in t['description'])}")
