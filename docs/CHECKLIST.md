@@ -1,6 +1,6 @@
 # Checklist dos requisitos
 
-Use este documento para conferir a entrega e montar o material do Teams. Atualize os links após o deploy.
+Use este documento para conferir a entrega e montar o material do Teams. Deploy realizado em **07/12/2026** em `us-east-2`.
 
 ## Requisitos do professor
 
@@ -14,8 +14,8 @@ Use este documento para conferir a entrega e montar o material do Teams. Atualiz
 | 6 | Docker para front, back, banco e serviços | ✅ | `backend/Dockerfile`, `frontend/Dockerfile`, `deploy/docker-compose.app.yml`, `infra/docker-compose.yml` |
 | 7 | Git com mínimo de 3 branches | ✅ | `master`, `staging`, `develop` + `feature/*` no GitHub |
 | 8 | Branches atualizam repositório no GitHub | ✅ | `git remote -v`; pushes reais; todos os workflows no GitHub Actions |
-| 9 | Máquina de produção na AWS (ou nuvem similar) | ⏳ | Criar EC2 conforme `docs/DEPLOY_AWS.md`; atualizar links |
-| 10 | Staging e Master atualizam a aplicação na AWS | ✅ (código) / ⏳ (execução) | Workflows `deploy-staging.yml` e `deploy-prod.yml`; validar após AWS |
+| 9 | Máquina de produção na AWS (ou nuvem similar) | ✅ | EC2 `caixa-facil` em us-east-2, Elastic IP `77.112.137.230` |
+| 10 | Staging e Master atualizam a aplicação na AWS | ✅ | Workflows `deploy-staging.yml` e `deploy-prod.yml` executados com SSH + compose + health check |
 | 11 | Zabbix instalado a partir de Docker | ✅ | `infra/docker-compose.yml` (server/web); agente nativo na VM |
 | 12 | Zabbix monitorando o ambiente | ✅ | Host HTTP + host da VM; trigger `API de produção indisponível`; `scripts/zabbix-check.py` |
 | 13 | Grafana para gráficos e contêineres | ✅ | Dashboards provisionados `caixa-containers` e `caixa-host`; Prometheus + Docker Exporter + cAdvisor + Node Exporter |
@@ -45,9 +45,15 @@ Arquivo: `scripts/smoke-test.mjs`.
 ### Postman/Newman
 
 ```text
+# local
 requests: 17   failed: 0
 assertions: 38 failed: 0
 average response time: 77ms
+
+# AWS staging
+requests: 17   failed: 0
+assertions: 38 failed: 0
+average response time: 137ms
 ```
 
 Arquivo: `postman/CaixaFacil.postman_collection.json`.
@@ -67,10 +73,26 @@ caixa-container-exporter up
 caixa-node-exporter  up
 ```
 
+### AWS — deploy validado
+
+```text
+Produção:  http://77.112.137.230       → ambiente=production, versão=f090aba
+Staging:   http://77.112.137.230:8080  → ambiente=staging, versão=addf0e9
+Zabbix:    http://77.112.137.230:8081  → 3 hosts, health OK, agent.ping=1
+Grafana:   http://77.112.137.230:3000  → dashboards provisionados
+```
+
+- `Deploy Staging` verde com SSH, compose, health check e **smoke test no staging** (16 verificações OK).
+- `Deploy Produção` verde com SSH, compose e health check.
+- Segredos `AWS_HOST`, `AWS_USER` e `AWS_SSH_KEY` configurados.
+- Postman/Newman executado contra o staging da AWS: **17 requests, 38 assertions, 0 falhas**.
+
 ### Zabbix
 
-- Host `caixa-prod` com item `web.health.body` retornando `{"status":"ok","db":"ok",...}`.
-- Trigger `API de produção indisponível` em estado **OK**.
+- Hosts `caixa-prod`, `caixa-staging` e `caixa-vm`.
+- Itens de health `web.health.body` retornando `{"status":"ok","db":"ok",...}` nos dois ambientes.
+- `agent.ping=1` no host da VM.
+- Triggers `API de produção indisponível` e `API de staging indisponível` em estado **OK**.
 - Scripts: `scripts/zabbix-bootstrap.py` e `scripts/zabbix-check.py`.
 
 ### Grafana
@@ -78,7 +100,7 @@ caixa-node-exporter  up
 - Datasource Prometheus provisionado.
 - Dashboards **Caixa Fácil — Contêineres** e **Caixa Fácil — Host** carregados.
 - Targets `prometheus`, `cadvisor`, `container-exporter` e `node-exporter` com health `up`.
-- Dashboard de contêineres mostrando 10 containers do projeto, CPU, memória e rede.
+- Dashboard de contêineres mostrando os containers do projeto, CPU, memória e rede.
 
 ### Dados de demonstração
 
@@ -97,28 +119,20 @@ Script: `scripts/seed-demo.mjs` · reset: `scripts/reset-demo.sql`.
 - Roteiro: `docs/APRESENTACAO.md`.
 - Deploy AWS: `guia-aws/index.html` (checklist interativo e comandos copiáveis).
 
-## Pendências que dependem da conta AWS
+## Próximos passos (somente ações suas)
 
-1. Criar a EC2 t3.small + Elastic IP + Security Group seguindo `guia-aws/index.html` (ou `docs/DEPLOY_AWS.md`).
-2. Rodar `sudo bash scripts/setup-server.sh` na VM.
-3. Configurar secrets `AWS_HOST`, `AWS_USER`, `AWS_SSH_KEY`.
-4. Fazer push em `staging` e `master`, validar as URLs e os workflows.
-5. Rodar o smoke test/Postman contra a AWS.
-6. Popular a produção com `node scripts/seed-demo.mjs` (BASE_URL apontando para o IP).
-7. Publicar a documentação do Postman e copiar o link.
-8. Atualizar os links no README, slides e Postman environment.
-9. Subir a documentação no Teams.
-10. Parar a instância após a apresentação.
+1. Publicar a documentação do Postman e copiar o link.
+2. Subir o material no Teams (HTML/PDF da apresentação, guia e link do repositório).
+3. Parar a instância após a apresentação.
+4. Opcional: remover a regra SSH `0.0.0.0/0` e deixar somente o seu IP.
 
 ## Links para o Teams
 
-Preencher:
-
 - Repositório: <https://github.com/ThiagojFalcao/caixa-facil>
-- Produção: `http://SEU_IP_PUBLICO`
-- Staging: `http://SEU_IP_PUBLICO:8080`
-- Zabbix: `http://SEU_IP_PUBLICO:8081`
-- Grafana: `http://SEU_IP_PUBLICO:3000`
+- Produção: `http://77.112.137.230`
+- Staging: `http://77.112.137.230:8080`
+- Zabbix: `http://77.112.137.230:8081`
+- Grafana: `http://77.112.137.230:3000`
 - Documentação Postman: `COLE_O_LINK_AQUI`
 - Apresentação HTML: `apresentacao/index.html`
 - Guia de deploy: `guia-aws/index.html`
