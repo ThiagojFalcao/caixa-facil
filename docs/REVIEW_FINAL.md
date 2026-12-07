@@ -8,7 +8,7 @@
 
 ## Veredito
 
-O projeto está **no ar e validado de ponta a ponta na AWS**. Produção, staging, PostgreSQL, Zabbix, Grafana, pipelines de deploy e collection do Postman estão funcionando. As únicas pendências são ações de publicação que exigem a sua conta: publicar a documentação do Postman, subir o material no Teams e parar a instância após a apresentação.
+O projeto está **no ar e validado de ponta a ponta na AWS**. Produção, staging, PostgreSQL, Zabbix, Grafana, pipelines de deploy e collection do Postman estão funcionando. A execução do Postman está compartilhada; faltam apenas subir o material no Teams e parar a instância após a apresentação.
 
 ## Evidências de validação
 
@@ -44,7 +44,7 @@ O projeto está **no ar e validado de ponta a ponta na AWS**. Produção, stagin
 | Zabbix monitorando | ✅ | 2 health checks + agente + triggers |
 | Grafana com containers | ✅ | Dashboards provisionados + Docker Exporter |
 | Postman testes | ✅ | Collection reexecutável |
-| Postman documentação | ⏳ | Publicar a collection (uma ação no Postman) |
+| Postman documentação | ✅ | Collection + [execução compartilhada](https://thiagojfalcao-930933.postman.co/workspace/Thiago's-Workspace~52e17343-d3b3-49ba-80ed-2a25b39fb59c/run/60762538-57eea55c-71c3-4aa6-bac8-b68e312890f5?action=share&creator=60762538&active-environment=60762538-0c4c90a2-aff0-46dd-8c57-3cfdd1af6ae4) |
 | Apresentação + Teams | ⏳ | Slides prontos; subir no Teams |
 
 ## Dados de demonstração
@@ -66,14 +66,14 @@ Script: `scripts/seed-demo.mjs` · reset: `scripts/reset-demo.sql`.
 | Instância ficar ligada | Parar em EC2 → Instance state → Stop |
 | Falta de dados na demo | Produção já populada; reset/seed disponíveis |
 | Internet falhar na sala | Screenshots, stack local e prints dos workflows |
-| Postman não publicado | Guia passo 12 com o caminho exato |
+| Postman não publicado | Execução compartilhada no link do README; Docs Site opcional |
 | Custo inesperado | Budget de US$ 5 + instância parada após a apresentação |
 
 ## O que falta para fechar 100%
 
-1. Publicar a documentação do Postman e colar o link no README/Teams.
-2. Subir `apresentacao/index.html`, o PDF e o link do repositório no Teams.
-3. Parar a instância após a apresentação.
+1. Subir `apresentacao/index.html`, o PDF e o link do repositório no Teams.
+2. Parar a instância após a apresentação.
+3. Opcional: publicar o Docs Site do Postman (o run já está compartilhado).
 4. Opcional: remover a regra SSH `0.0.0.0/0` e restringir ao seu IP.
 
 Tudo isso está detalhado em `guia-aws/index.html`.

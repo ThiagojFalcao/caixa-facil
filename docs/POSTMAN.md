@@ -67,6 +67,8 @@ O requisito pede a documentação da API no Postman. Para publicar:
 
 O Postman gera uma página com todas as pastas, exemplos de request/response, parâmetros e os testes executados.
 
+**Execução compartilhada:** [abrir o run 17/38/0 no Postman](https://thiagojfalcao-930933.postman.co/workspace/Thiago's-Workspace~52e17343-d3b3-49ba-80ed-2a25b39fb59c/run/60762538-57eea55c-71c3-4aa6-bac8-b68e312890f5?action=share&creator=60762538&active-environment=60762538-0c4c90a2-aff0-46dd-8c57-3cfdd1af6ae4)
+
 ## Dicas para a apresentação
 
 - Mostre primeiro o **Runner** rodando a collection inteira (17 requests, 38 testes).

@@ -29,13 +29,11 @@ Dados:     2 turnos fechados + caixa aberto com 5 vendas e R$ 164,50 esperados
 
 ## O que ainda falta (ações suas)
 
-1. **Publicar a documentação do Postman** (a collection já roda; falta o link público).
-   - Abra <https://web.postman.co>, importe `postman/CaixaFacil.postman_collection.json` e `postman/CaixaFacil-AWS.postman_environment.json`.
-   - O environment AWS já aponta para o staging: `http://77.112.137.230:8080`.
-   - Rode a collection (0 falhas) e clique em **Publish docs**.
-   - Cole o link no README e no Teams.
-2. **Subir o material no Teams**: `apresentacao/index.html`, o PDF da apresentação, `guia-aws/index.html` e o link do repositório.
-3. **Parar a instância depois da apresentação**: EC2 → Instances → `caixa-facil` → Instance state → Stop. Se não for usar mais, terminate e release o Elastic IP.
+1. **Subir o material no Teams**: `apresentacao/index.html`, o PDF da apresentação, `guia-aws/index.html` e o link do repositório.
+2. **Parar a instância depois da apresentação**: EC2 → Instances → `caixa-facil` → Instance state → Stop. Se não for usar mais, terminate e release o Elastic IP.
+3. Opcional: publicar o **Docs Site** do Postman (a execução compartilhada já está no README).
+
+**Execução compartilhada do Postman:** [abrir o run 17/38/0](https://thiagojfalcao-930933.postman.co/workspace/Thiago's-Workspace~52e17343-d3b3-49ba-80ed-2a25b39fb59c/run/60762538-57eea55c-71c3-4aa6-bac8-b68e312890f5?action=share&creator=60762538&active-environment=60762538-0c4c90a2-aff0-46dd-8c57-3cfdd1af6ae4)
 
 ## Demo para a apresentação
 
