@@ -2,6 +2,8 @@
 
 O projeto está **implantado e validado na AWS**. Não falta nenhuma etapa técnica: produção, staging, banco, Zabbix, Grafana, CI/CD e Postman estão funcionando.
 
+> **Relatório PDF para o professor:** `relatorio/Caixa-Facil-Relatorio-Final.pdf` — contém os acessos/credenciais de Zabbix, Grafana e Postman. Envie **somente no Teams**, não no GitHub.
+
 ## Acessos
 
 | Serviço | URL | Credenciais |
