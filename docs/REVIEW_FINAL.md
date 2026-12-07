@@ -1,30 +1,32 @@
 # Review final — Caixa Fácil
 
 **Data:** 07/12/2026
-**Ambiente validado:** local (Docker Desktop) + GitHub Actions
+**Ambiente validado:** AWS (`us-east-2`) + GitHub Actions + Postman/Newman
+**Produção:** <http://77.112.137.230>
+**Staging:** <http://77.112.137.230:8080>
 **Repositório:** <https://github.com/ThiagojFalcao/caixa-facil>
 
 ## Veredito
 
-O projeto está **pronto para a apresentação e para o deploy na AWS**. Toda a aplicação, banco, containers, CI/CD, monitoramento, testes e documentação foram implementados e validados localmente. A única etapa não executada é a criação da instância EC2 e o deploy real na sua conta AWS, porque isso exige o seu login/credenciais. O passo a passo está em `guia-aws/index.html`.
+O projeto está **no ar e validado de ponta a ponta na AWS**. Produção, staging, PostgreSQL, Zabbix, Grafana, pipelines de deploy e collection do Postman estão funcionando. As únicas pendências são ações de publicação que exigem a sua conta: publicar a documentação do Postman, subir o material no Teams e parar a instância após a apresentação.
 
 ## Evidências de validação
 
 | Verificação | Resultado | Evidência |
 |---|---|---|
+| Produção | **200 OK**, `ambiente=production`, versão `f090aba` | `http://77.112.137.230/api/health` |
+| Staging | **200 OK**, `ambiente=staging`, versão `addf0e9` | `http://77.112.137.230:8080/api/health` |
+| Deploy Staging | **sucesso** com SSH, compose, health e smoke test | GitHub Actions |
+| Deploy Produção | **sucesso** com SSH, compose e health | GitHub Actions |
 | Testes do back-end | **7/7 passando** | `backend/test/`; `npm test` |
 | Build do front-end | **sucesso** | `npm run build` |
-| Smoke test ponta a ponta | **17/17 verificações** | `scripts/smoke-test.mjs` |
-| Postman/Newman | **17 requests, 38 assertions, 0 falhas** | `postman/CaixaFacil.postman_collection.json` |
-| Containers locais | **10 saudáveis** | `docker ps` |
-| Postgres | healthy; dados persistidos | `caixa-postgres` |
-| Zabbix | host + item + trigger OK | `zabbix-check.py` |
-| Prometheus | **4/4 targets up** | `caixa-prometheus` |
-| Grafana | dashboards provisionados com dados | `caixa-containers`, `caixa-host` |
-| Docker Compose | configuração válida | `docker compose config --quiet` |
-| Python/Bash | sintaxe válida | `py_compile`, `bash -n` |
+| Postman local | **17 requests, 38 assertions, 0 falhas** | `postman/` |
+| Postman AWS staging | **17 requests, 38 assertions, 0 falhas** | Newman contra `:8080` |
+| Zabbix | **3 hosts**, health OK, `agent.ping=1` | `zabbix-check.py` |
+| Grafana | dashboards provisionados e saudáveis | API Grafana |
+| Banco | healthy; dados persistidos | `caixa-postgres` |
 | Segredos no Git | nenhum encontrado | `git ls-files`, `git grep` |
-| GitHub | 3 branches + workflows verdes | Actions |
+| GitHub | 3 branches + CI/deploy verdes | Actions |
 
 ## Requisitos do professor
 
@@ -36,18 +38,18 @@ O projeto está **pronto para a apresentação e para o deploy na AWS**. Toda a 
 | Docker | ✅ | App, banco, Zabbix, Grafana, Prometheus e exporter |
 | 3+ branches no GitHub | ✅ | `master`, `staging`, `develop` |
 | Repositório atualizado | ✅ | Pushes reais + merges |
-| Máquina na AWS | ⏳ | Guia HTML pronto; executar com sua conta |
-| Staging/Master atualizam a AWS | ✅ (pipeline) / ⏳ (execução) | Workflows prontos; falta configurar secrets e rodar |
+| Máquina de produção na AWS | ✅ | EC2 `t3.small` + Elastic IP em us-east-2 |
+| Staging/Master atualizam a AWS | ✅ | Workflows executados com sucesso |
 | Zabbix via Docker | ✅ | Server/web em Compose; agente nativo |
-| Zabbix monitorando | ✅ | Health HTTP + trigger de indisponibilidade |
+| Zabbix monitorando | ✅ | 2 health checks + agente + triggers |
 | Grafana com containers | ✅ | Dashboards provisionados + Docker Exporter |
 | Postman testes | ✅ | Collection reexecutável |
-| Postman documentação | ⏳ | Publicar a collection (passo 12 do guia) |
+| Postman documentação | ⏳ | Publicar a collection (uma ação no Postman) |
 | Apresentação + Teams | ⏳ | Slides prontos; subir no Teams |
 
 ## Dados de demonstração
 
-O banco local está populado com:
+A produção está populada com:
 
 - 2 turnos fechados: um sem diferença e outro com falta de R$ 2,00.
 - Caixa aberto com 5 vendas, R$ 99,50 em vendas.
@@ -60,23 +62,18 @@ Script: `scripts/seed-demo.mjs` · reset: `scripts/reset-demo.sql`.
 
 | Risco | Mitigação |
 |---|---|
-| Esquecer de configurar secrets | Workflow avisa e ignora o deploy; guia passo 7 |
-| `.pem` com CRLF quebrar o SSH | Comando do guia remove `\r` |
-| Security Group incompleto | Tabela de portas no guia |
-| Instância ficar ligada | Seção de custos e stop após a apresentação |
-| Falta de dados na demo | Seed script + dados já populados localmente |
+| SSH do GitHub bloqueado | Regra SSH temporária liberada; remover após a apresentação |
+| Instância ficar ligada | Parar em EC2 → Instance state → Stop |
+| Falta de dados na demo | Produção já populada; reset/seed disponíveis |
 | Internet falhar na sala | Screenshots, stack local e prints dos workflows |
 | Postman não publicado | Guia passo 12 com o caminho exato |
+| Custo inesperado | Budget de US$ 5 + instância parada após a apresentação |
 
 ## O que falta para fechar 100%
 
-1. Criar EC2 t3.small + Elastic IP + Security Group.
-2. Rodar `scripts/setup-server.sh` na VM.
-3. Configurar `AWS_HOST`, `AWS_USER`, `AWS_SSH_KEY`.
-4. Fazer push em `staging` e `master` para validar o deploy.
-5. Rodar `node scripts/seed-demo.mjs` apontando para a produção.
-6. Publicar a documentação do Postman.
-7. Subir o material no Teams.
-8. Parar a instância depois da apresentação.
+1. Publicar a documentação do Postman e colar o link no README/Teams.
+2. Subir `apresentacao/index.html`, o PDF e o link do repositório no Teams.
+3. Parar a instância após a apresentação.
+4. Opcional: remover a regra SSH `0.0.0.0/0` e restringir ao seu IP.
 
-Tudo isso está detalhado, com comandos copiáveis, em `guia-aws/index.html`.
+Tudo isso está detalhado em `guia-aws/index.html`.

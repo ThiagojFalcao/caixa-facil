@@ -34,7 +34,7 @@ Se a equipe tiver menos integrantes, o bloco 2 pode ser dividido entre 1 e 3, e 
 
 Sequência ensaiada (não pule etapas):
 
-1. Abrir `http://SEU_IP` e mostrar o dashboard do caixa fechado.
+1. Abrir `http://77.112.137.230` e mostrar o dashboard do caixa fechado.
 2. Abrir o caixa com R$ 100,00.
 3. Ir em **Nova venda**, adicionar 2 cafés e 1 pão de queijo, escolher **Pix** e finalizar.
 4. Registrar uma venda em **dinheiro**.
@@ -130,7 +130,7 @@ Mostrar o Runner com 0 falhas (ou o print).
 ## Checklist antes de entrar na sala
 
 - [ ] Instância AWS ligada e Elastic IP associada.
-- [ ] `http://SEU_IP` e `:8080` respondendo.
+- [ ] `http://77.112.137.230` e `:8080` respondendo.
 - [ ] Zabbix e Grafana abrindo.
 - [ ] Collection Postman importada e environment AWS selecionado.
 - [ ] Login do GitHub e da AWS feitos no navegador.

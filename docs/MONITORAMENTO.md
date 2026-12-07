@@ -4,8 +4,8 @@
 
 | Serviço | URL | Usuário | Senha |
 |---|---|---|---|
-| Zabbix | `http://SEU_IP:8081` | `Admin` | `zabbix` (padrão; altere em produção) |
-| Grafana | `http://SEU_IP:3000` | `admin` | gerada em `/opt/caixa/ACESSOS.txt` |
+| Zabbix | `http://77.112.137.230:8081` | `Admin` | `zabbix` (padrão; altere em produção) |
+| Grafana | `http://77.112.137.230:3000` | `admin` | gerada em `/opt/caixa/ACESSOS.txt` |
 
 No ambiente local, use `http://localhost:8081` e a porta definida em `GRAFANA_PORT` (padrão `3000`). As senhas locais estão em `infra/.env`.
 
@@ -32,7 +32,7 @@ Pela interface: **Monitoring → Hosts** e **Monitoring → Latest data**.
 Pela API:
 
 ```bash
-ZBX_URL=http://SEU_IP:8081 python3 scripts/zabbix-check.py
+ZBX_URL=http://77.112.137.230:8081 python3 scripts/zabbix-check.py
 ```
 
 Saída esperada (resumo):
