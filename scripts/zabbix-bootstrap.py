@@ -138,7 +138,8 @@ def ensure_http_host(technical, display, group_id, target_host, ambiente):
         "trends": "0",
     }
     if items:
-        rpc("item.update", {"itemid": items[0]["itemid"], **item_config})
+        update_config = {key: value for key, value in item_config.items() if key != "hostid"}
+        rpc("item.update", {"itemid": items[0]["itemid"], **update_config})
         print(f"Item HTTP atualizado em {technical}: {ITEM_KEY}")
     else:
         rpc("item.create", item_config)
