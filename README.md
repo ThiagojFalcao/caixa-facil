@@ -282,6 +282,7 @@ A produção está com o caixa aberto e os dados de demonstração. **Não rode 
 - [Desenvolvimento local](docs/DESENVOLVIMENTO_LOCAL.md) — rodar a stack na sua máquina.
 - [Apresentação HTML](apresentacao/index.html) · [PDF da apresentação](apresentacao/caixa-facil-apresentacao.pdf)
 - [Guia AWS HTML](guia-aws/index.html) · [PDF do guia](guia-aws/caixa-facil-guia-aws.pdf)
+- **Relatório final de avaliação (PDF)** — enviado no Teams; não versionado por conter as credenciais de acesso.
 
 ---
 
