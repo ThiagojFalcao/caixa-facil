@@ -6,9 +6,9 @@ Aplicação web de **controle de caixa e fechamento diário** para pequenos neg�
 [![Deploy Staging](https://github.com/ThiagojFalcao/caixa-facil/actions/workflows/deploy-staging.yml/badge.svg)](https://github.com/ThiagojFalcao/caixa-facil/actions/workflows/deploy-staging.yml)
 [![Deploy Produção](https://github.com/ThiagojFalcao/caixa-facil/actions/workflows/deploy-prod.yml/badge.svg)](https://github.com/ThiagojFalcao/caixa-facil/actions/workflows/deploy-prod.yml)
 
-> **Produção:** `http://SEU_IP_PUBLICO` · **Staging:** `http://SEU_IP_PUBLICO:8080` · **Zabbix:** `http://SEU_IP_PUBLICO:8081` · **Grafana:** `http://SEU_IP_PUBLICO:3000`
+> **Status:** no ar na AWS · **Produção:** `http://77.112.137.230` · **Staging:** `http://77.112.137.230:8080` · **Zabbix:** `http://77.112.137.230:8081` · **Grafana:** `http://77.112.137.230:3000`
 >
-> Substitua `SEU_IP_PUBLICO` pelo Elastic IP criado em [docs/DEPLOY_AWS.md](docs/DEPLOY_AWS.md).
+> Deploy validado em 07/12/2026 com GitHub Actions, health check e smoke test no staging.
 
 ## O problema
 
@@ -285,7 +285,7 @@ O mapa completo dos requisitos com evidências está em [docs/CHECKLIST.md](docs
 - ✅ Deploy automático de staging e master na AWS
 - ✅ Zabbix via Docker + monitoramento real
 - ✅ Grafana com gráficos de contêineres e host
-- ✅ Postman com testes e documentação
+- ✅ Postman com testes (documentação pública pendente de publicação)
 
 ## Apresentação
 
