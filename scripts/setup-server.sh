@@ -135,7 +135,7 @@ fi
 
 echo "Subindo infraestrutura (Postgres, Zabbix, Grafana, Prometheus)..."
 cd "$BASE_DIR/infra"
-docker compose --env-file .env up -d --build
+docker compose -f infra/docker-compose.yml --env-file .env up -d --build
 
 echo "Aguardando o PostgreSQL e o Zabbix..."
 for _ in $(seq 1 60); do
@@ -195,4 +195,4 @@ echo " Zabbix:   http://$PUBLIC_IP:8081  (Admin / zabbix)"
 echo " Grafana:  http://$PUBLIC_IP:3000  (admin / $GRAFANA_PASS)"
 echo " Acessos salvos em $BASE_DIR/ACESSOS.txt"
 echo "=========================================================="
-docker compose -f "$BASE_DIR/infra/docker-compose.yml" --env-file "$BASE_DIR/infra/.env" ps
+docker compose -f "$BASE_DIR/infra/infra/docker-compose.yml" --env-file "$BASE_DIR/infra/.env" ps
