@@ -1,0 +1,94 @@
+name: Deploy Produção
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Testar e publicar produção
+    runs-on: ubuntu-latest
+    env:
+      AWS_HOST: ${{ secrets.AWS_HOST }}
+      AWS_USER: ${{ secrets.AWS_USER }}
+      AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: caixa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d caixa_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Testes do back-end
+        working-directory: backend
+        env:
+          TEST_DB_HOST: 127.0.0.1
+          TEST_DB_PORT: 5432
+          TEST_DB_NAME: caixa_test
+          TEST_DB_USER: postgres
+          TEST_DB_PASSWORD: postgres
+        run: npm ci && npm test
+
+      - name: Build do front-end
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: Verificar configuração da AWS
+        id: aws
+        run: |
+          if [ -z "$AWS_HOST" ] || [ -z "$AWS_SSH_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::AWS_HOST/AWS_SSH_KEY não configurados. Deploy ignorado."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy na VM (produção :80)
+        if: steps.aws.outputs.configured == 'true'
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.AWS_HOST }}
+          username: ${{ secrets.AWS_USER }}
+          key: ${{ secrets.AWS_SSH_KEY }}
+          command_timeout: 15m
+          script: |
+            set -e
+            cd /opt/caixa/prod
+            git fetch origin master
+            git reset --hard origin/master
+            export APP_VERSION="$(git rev-parse --short HEAD)"
+            docker compose -f deploy/docker-compose.app.yml --env-file .env up -d --build --remove-orphans
+            docker image prune -f
+            for i in $(seq 1 45); do
+              if curl -fsS http://localhost/api/health >/dev/null; then
+                echo "Produção atualizada para a versão $APP_VERSION"
+                exit 0
+              fi
+              sleep 2
+            done
+            echo "Health check da produção falhou"
+            docker compose -f deploy/docker-compose.app.yml logs --tail=100
+            exit 1

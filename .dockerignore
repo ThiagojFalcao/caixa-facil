@@ -1,0 +1,13 @@
+.git
+.github
+docs
+postman
+**/node_modules
+**/dist
+coverage
+*.md
+.env
+.env.*
+!.env.example
+!deploy/*.example
+!infra/*.example

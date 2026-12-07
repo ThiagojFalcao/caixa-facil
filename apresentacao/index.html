@@ -1,0 +1,1544 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Caixa Fácil — apresentação final de DevOps" />
+  <title>Caixa Fácil — Apresentação</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4efe5;
+      --paper-2: #ebe3d4;
+      --surface: #fffdf8;
+      --surface-2: #faf6ee;
+      --ink: #1b2a22;
+      --muted: #68756c;
+      --line: #e2d9c9;
+      --line-strong: #d2c6b1;
+      --green: #1f5c46;
+      --green-dark: #143d2f;
+      --deep: #0f2e24;
+      --lime: #d7e89a;
+      --orange: #df7a2f;
+      --orange-soft: #fbe7d6;
+      --blue: #3c6e8f;
+      --blue-soft: #e3eef4;
+      --red: #b44536;
+      --red-soft: #f7e3df;
+      --shadow: 0 28px 60px -34px rgba(15, 46, 36, 0.55);
+      --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% -8%, rgba(215, 232, 154, 0.38), transparent 32%),
+        radial-gradient(circle at -8% 108%, rgba(223, 122, 47, 0.12), transparent 30%),
+        var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    svg { display: block; }
+
+    /* ---------- Chrome ---------- */
+    .progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 100;
+      height: 4px;
+      background: rgba(15, 46, 36, 0.08);
+    }
+
+    .progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--lime), var(--orange));
+      transition: width 240ms ease;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      height: 68px;
+      padding: 0 34px;
+      border-bottom: 1px solid rgba(27, 42, 34, 0.1);
+      background: rgba(244, 239, 229, 0.72);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbrand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .topmark {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--lime);
+      color: var(--deep);
+    }
+
+    .topdivider { color: var(--line-strong); font-weight: 400; }
+
+    .toplabel {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+    }
+
+    .topactions { display: flex; align-items: center; gap: 8px; }
+
+    .counter {
+      margin-right: 6px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+    }
+
+    .tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 248, 0.7);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+    }
+
+    .tool:hover { border-color: var(--green); color: var(--green); background: var(--surface); }
+
+    kbd {
+      display: inline-grid;
+      place-items: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border: 1px solid var(--line-strong);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    /* ---------- Deck ---------- */
+    .deck { position: relative; height: calc(100vh - 68px - 34px); }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      overflow: auto;
+      padding: 28px 46px 32px;
+    }
+
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      animation: slide-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: auto;
+    }
+
+    .slide-title .slide-inner {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
+      align-items: center;
+      min-height: calc(100vh - 190px);
+      padding: 48px 52px;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 84% 18%, rgba(215, 232, 154, 0.18), transparent 36%),
+        radial-gradient(circle at 14% 100%, rgba(223, 122, 47, 0.14), transparent 30%),
+        linear-gradient(130deg, #174633 0%, var(--deep) 74%);
+      color: #fffdf8;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .slide-title .slide-inner::before,
+    .slide-title .slide-inner::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(255, 253, 248, 0.09);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .slide-title .slide-inner::before { width: 380px; height: 380px; right: -120px; top: -170px; }
+    .slide-title .slide-inner::after { width: 560px; height: 560px; right: -230px; top: -260px; }
+
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      color: var(--orange);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .slide-title .kicker { color: var(--lime); }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(54px, 6.4vw, 88px);
+      font-weight: 600;
+      letter-spacing: -3px;
+      line-height: 0.95;
+    }
+
+    h2 {
+      max-width: 920px;
+      font-family: var(--font-display);
+      font-size: clamp(30px, 3.8vw, 50px);
+      font-weight: 600;
+      letter-spacing: -1.4px;
+      line-height: 1.04;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .lead {
+      max-width: 780px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: clamp(14px, 1.35vw, 17px);
+      line-height: 1.5;
+    }
+
+    .slide-title .lead { color: rgba(255, 253, 248, 0.7); max-width: 460px; }
+
+    .title-name {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .title-name .accent-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 0 6px rgba(223, 122, 47, 0.16);
+    }
+
+    .title-tagline {
+      margin-top: 18px;
+      max-width: 470px;
+      color: rgba(255, 253, 248, 0.74);
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 24px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .chip.dark {
+      border-color: rgba(255, 253, 248, 0.18);
+      background: rgba(255, 253, 248, 0.07);
+      color: rgba(255, 253, 248, 0.78);
+    }
+
+    .chip.lime { border-color: transparent; background: var(--lime); color: var(--deep); }
+    .chip.orange { border-color: transparent; background: var(--orange); color: #fffaf4; }
+
+    .title-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 30px;
+      color: rgba(255, 253, 248, 0.52);
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+
+    .title-shot {
+      position: relative;
+      z-index: 2;
+      transform: rotate(-1.4deg);
+    }
+
+    .title-shot img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: cover;
+      object-position: top;
+      border: 1px solid rgba(255, 253, 248, 0.24);
+      border-radius: 16px;
+      box-shadow: 0 30px 70px -28px rgba(0, 0, 0, 0.7);
+    }
+
+    .float-stat {
+      position: absolute;
+      right: -12px;
+      bottom: -22px;
+      min-width: 188px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 253, 248, 0.2);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
+      transform: rotate(1.4deg);
+    }
+
+    .float-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .float-stat strong {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+    }
+
+    /* ---------- Content components ---------- */
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+    .card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 12px 26px -24px rgba(15, 46, 36, 0.5);
+    }
+
+    .card p { margin-top: 6px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+    .card .card-number {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin-bottom: 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--green);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card.dark {
+      border-color: rgba(255, 253, 248, 0.1);
+      background: var(--deep);
+      color: #fffdf8;
+    }
+
+    .card.dark p { color: rgba(255, 253, 248, 0.62); }
+
+    .card.orange { border-color: #f0d1b4; background: linear-gradient(145deg, #fff8ef, var(--surface)); }
+    .card.lime { border-color: #dce8b0; background: linear-gradient(145deg, #f8fbe9, var(--surface)); }
+
+    .icon-round {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--green);
+    }
+
+    .icon-round.orange { background: var(--orange-soft); color: #a15a21; }
+    .icon-round.blue { background: var(--blue-soft); color: var(--blue); }
+    .icon-round.lime { background: var(--lime); color: var(--deep); }
+
+    .quote {
+      margin-top: 20px;
+      padding: 18px 22px;
+      border-left: 4px solid var(--orange);
+      border-radius: 0 12px 12px 0;
+      background: rgba(223, 122, 47, 0.07);
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2.3vw, 29px);
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+    }
+
+    .quote small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .screenshot {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      box-shadow: 0 18px 34px -24px rgba(15, 46, 36, 0.45);
+      object-fit: cover;
+      object-position: top;
+    }
+
+    .figure { display: flex; flex-direction: column; gap: 7px; }
+    .figure figcaption { color: var(--muted); font-size: 10.5px; letter-spacing: 0.2px; }
+
+    .stat-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+    .stat {
+      flex: 1 1 130px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+    }
+
+    .stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .step {
+      position: relative;
+      padding: 16px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .step::after {
+      content: "→";
+      position: absolute;
+      right: -13px;
+      top: 50%;
+      z-index: 2;
+      color: var(--line-strong);
+      font-size: 14px;
+      transform: translateY(-50%);
+    }
+
+    .step:last-child::after { display: none; }
+
+    .step b {
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      margin-bottom: 9px;
+      border-radius: 9px;
+      background: var(--green);
+      color: #fffdf8;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .step h3 { font-size: 15px; }
+    .step p { margin-top: 4px; color: var(--muted); font-size: 10.5px; line-height: 1.35; }
+
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+      padding: 13px 16px;
+      border: 1px solid #c9dcce;
+      border-radius: 12px;
+      background: #eef7ef;
+      color: #2f6047;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .demo-banner .play {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fffdf8;
+    }
+
+    .demo-banner span { flex: 1; }
+
+    /* Diagram */
+    .diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .diagram-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .node {
+      flex: 1;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      text-align: left;
+    }
+
+    .node strong { display: block; font-size: 12px; }
+    .node span { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+
+    .node.green { border-color: #bcd2c3; background: #f1f8f1; }
+    .node.orange { border-color: #efd2b7; background: #fff7ee; }
+    .node.blue { border-color: #c7dae5; background: #f1f7fa; }
+    .node.dark { border-color: transparent; background: var(--deep); color: #fffdf8; }
+    .node.dark span { color: rgba(255, 253, 248, 0.58); }
+
+    .ec2 {
+      padding: 12px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 16px;
+      background: rgba(255, 253, 248, 0.5);
+    }
+
+    .ec2-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      color: var(--line-strong);
+      font-size: 14px;
+    }
+
+    .down-arrow { color: var(--line-strong); font-size: 12px; text-align: center; }
+
+    /* Code */
+    .code {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #10261d;
+      color: #dfe9df;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.65;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    .code .c { color: #8fb79c; }
+    .code .g { color: var(--lime); }
+    .code .o { color: #f0a269; }
+
+    /* Branch visual */
+    .branches { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .lane { display: grid; grid-template-columns: 110px 1fr 150px; align-items: center; gap: 12px; }
+    .lane-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+    .lane-track { position: relative; height: 28px; }
+    .lane-track::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px dashed var(--line-strong); }
+    .lane-dot { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--green); transform: translate(-50%, -50%); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--green); }
+    .lane-dot.orange { background: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+    .lane-dot.lime { background: var(--lime); box-shadow: 0 0 0 1px #a6bb59; }
+    .lane-tag { color: var(--muted); font-size: 10px; text-align: right; }
+
+    /* Pipeline */
+    .pipeline { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; margin-top: 16px; }
+    .pipeline-step { flex: 1 1 120px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    .pipeline-step b { display: block; color: var(--green); font-size: 10px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .pipeline-step span { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; line-height: 1.3; }
+    .pipeline-arrow { display: grid; place-items: center; width: 12px; color: var(--line-strong); font-size: 12px; }
+
+    /* Checks */
+    .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; margin-top: 16px; }
+    .check { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(226, 217, 201, 0.65); font-size: 12px; }
+    .check::before { content: "✓"; display: grid; place-items: center; width: 18px; height: 18px; flex: 0 0 18px; margin-top: 1px; border-radius: 50%; background: #e3efe6; color: var(--green); font-size: 10px; font-weight: 700; }
+    .check.pending::before { content: "→"; background: var(--orange-soft); color: var(--orange); }
+
+    /* Monitoring split */
+    .monitor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .monitor-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+    .monitor-card h3 { display: flex; align-items: center; gap: 7px; }
+    .monitor-card .shot { width: 100%; height: 225px; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 10px; background: #111; }
+    .monitor-card ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 10.5px; line-height: 1.5; }
+    .monitor-card li + li { margin-top: 2px; }
+
+    .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 26px; align-items: center; }
+    .split.wide-left { grid-template-columns: 1.12fr 0.88fr; }
+
+    .mini-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; }
+
+    .formula {
+      padding: 15px 16px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.7;
+      color: var(--green-dark);
+    }
+
+    .formula b { color: var(--orange); }
+
+    .list-clean { margin: 0; padding: 0; list-style: none; }
+    .list-clean li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 11px; }
+    .list-clean li:last-child { border-bottom: 0; }
+    .list-clean span { color: var(--muted); }
+
+    .big-number {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.2vw, 42px);
+      font-weight: 600;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 10.5px; line-height: 1.5; }
+    .orange-text { color: var(--orange); }
+    .green-text { color: var(--green); }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-20 { margin-top: 20px; }
+    .center { text-align: center; }
+
+    /* ---------- Footer ---------- */
+    .bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 34px;
+      padding: 0 34px;
+      color: var(--muted);
+      font-size: 9.5px;
+      letter-spacing: 0.4px;
+    }
+
+    .bottombar .hints { display: flex; align-items: center; gap: 6px; }
+
+    /* ---------- Notes ---------- */
+    .notes-drawer {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 90;
+      max-height: 42vh;
+      padding: 20px 34px 18px;
+      background: #10261d;
+      color: #f4efe5;
+      box-shadow: 0 -24px 50px -20px rgba(0, 0, 0, 0.55);
+      transform: translateY(105%);
+      transition: transform 240ms ease;
+      overflow: auto;
+    }
+
+    .notes-drawer.open { transform: translateY(0); }
+
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: var(--lime);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .notes-head button { border: 1px solid rgba(255, 253, 248, 0.2); border-radius: 7px; background: transparent; color: #f4efe5; font-size: 10px; padding: 4px 8px; }
+
+    .notes-body { max-width: 980px; font-size: 12.5px; line-height: 1.55; }
+    .notes-body p { margin-bottom: 6px; }
+    .notes-body ul { margin: 4px 0 0; padding-left: 18px; }
+    .notes-body li { margin-bottom: 3px; }
+    .notes-body strong { color: var(--lime); }
+
+    .notes { display: none; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1050px) {
+      .toplabel { display: none; }
+      .slide { padding: 22px 26px; }
+      .slide-title .slide-inner { grid-template-columns: 1fr; padding: 34px; min-height: auto; }
+      .title-shot { display: none; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .monitor-grid { grid-template-columns: 1fr; }
+      .monitor-card .shot { height: 200px; }
+    }
+
+    @media (max-width: 760px) {
+      body { overflow: auto; }
+      .topbar { height: 58px; padding: 0 14px; }
+      .topmark { width: 28px; height: 28px; }
+      .topbrand { font-size: 13px; }
+      .counter { display: none; }
+      .tool span { display: none; }
+      .deck { height: auto; min-height: calc(100vh - 58px); }
+      .slide { position: relative; padding: 16px; }
+      .slide.active { display: flex; }
+      .slide-title .slide-inner { padding: 24px; }
+      h1 { font-size: 44px; letter-spacing: -1.8px; }
+      h2 { font-size: 29px; letter-spacing: -0.8px; }
+      .lead { font-size: 13px; }
+      .grid-2, .grid-3, .grid-4, .grid-5, .timeline, .checks, .split, .split.wide-left { grid-template-columns: 1fr; }
+      .timeline { gap: 8px; }
+      .step::after { content: "↓"; right: 18px; top: auto; bottom: -14px; transform: none; }
+      .monitor-grid { grid-template-columns: 1fr; }
+      .bottombar { display: none; }
+      .notes-drawer { max-height: 60vh; padding: 16px 18px; }
+      .float-stat { display: none; }
+      .lane { grid-template-columns: 86px 1fr; }
+      .lane-tag { display: none; }
+      .pipeline-step { flex-basis: 100px; }
+    }
+
+    @media (max-width: 420px) {
+      h1 { font-size: 36px; }
+      h2 { font-size: 25px; }
+      .chips { gap: 5px; }
+      .chip { font-size: 10px; padding: 6px 9px; }
+    }
+
+    /* ---------- Print ---------- */
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html, body { height: auto; overflow: visible; }
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; background: var(--paper); }
+      .progress, .topbar, .bottombar, .notes-drawer { display: none !important; }
+      .deck { height: auto; }
+      .slide { display: flex !important; position: relative; inset: auto; height: 100vh; padding: 24px 34px; page-break-after: always; overflow: hidden; }
+      .slide:last-child { page-break-after: auto; }
+      .slide-title .slide-inner { min-height: calc(100vh - 48px); }
+      .screenshot, .monitor-card .shot { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress"><span id="progressBar"></span></div>
+
+  <header class="topbar">
+    <div class="topbrand">
+      <span class="topmark">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v10M9 9h5a2.4 2.4 0 0 1 0 4.8H9" />
+        </svg>
+      </span>
+      Caixa Fácil
+      <span class="topdivider">/</span>
+      <span class="toplabel">Projeto DevOps · 2026</span>
+    </div>
+    <div class="topactions">
+      <span class="counter" id="counter">1 / 14</span>
+      <button class="tool" id="notesBtn" type="button">Notas <kbd>N</kbd></button>
+      <button class="tool" id="printBtn" type="button">PDF</button>
+      <button class="tool" id="fsBtn" type="button">Tela cheia <kbd>F</kbd></button>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+    <!-- 1 -->
+    <section class="slide slide-title active" aria-label="Capa">
+      <div class="slide-inner">
+        <div>
+          <p class="kicker">Trabalho final de DevOps · 2026</p>
+          <div class="title-name">
+            <h1>Caixa Fácil</h1>
+            <span class="accent-dot"></span>
+          </div>
+          <p class="title-tagline">Controle de caixa e fechamento diário para pequenos negócios — do primeiro café ao último centavo conferido.</p>
+          <div class="chips">
+            <span class="chip dark">Docker</span>
+            <span class="chip dark">AWS</span>
+            <span class="chip dark">GitHub Actions</span>
+            <span class="chip dark">Zabbix</span>
+            <span class="chip dark">Grafana</span>
+            <span class="chip dark">Postman</span>
+          </div>
+          <div class="title-meta">
+            <span>Equipe de 5 integrantes</span>
+            <span>Apresentação · 08/12/2026</span>
+            <span>github.com/ThiagojFalcao/caixa-facil</span>
+          </div>
+        </div>
+        <div class="title-shot">
+          <img src="img/app-caixa.jpeg" alt="Tela do Caixa Fácil com o caixa aberto" />
+          <div class="float-stat">
+            <span>Dinheiro esperado</span>
+            <strong>R$ 164,50</strong>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Abertura (30s):</strong> "Boa noite. Somos o grupo do Caixa Fácil. Nosso projeto é uma aplicação web de controle de caixa e fechamento diário para pequenos negócios, entregue com o ciclo DevOps completo: Docker, Git, deploy na AWS, monitoramento e testes de API."</p>
+        <p>Apontar para o print: "Essa é a tela principal: caixa aberto, dinheiro esperado na gaveta, vendas por forma de pagamento e movimentos."</p>
+      </aside>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" aria-label="O problema">
+      <div class="slide-inner">
+        <p class="kicker">O problema</p>
+        <h2>Fechar o caixa não deveria ser um exercício de adivinhação.</h2>
+        <p class="lead">Em muitos pequenos comércios, o controle ainda vive no caderno e na memória. No fim do dia, somar formas de pagamento, descontar retiradas e descobrir a diferença vira um trabalho manual e sujeito a erro.</p>
+        <div class="grid grid-3 mt-20">
+          <article class="card">
+            <span class="card-number">01</span>
+            <h3>Vendas espalhadas</h3>
+            <p>Dinheiro, Pix, débito e crédito em anotações separadas — ou em lugar nenhum.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">02</span>
+            <h3>Conferência lenta</h3>
+            <p>O dono só descobre a diferença quando já fechou a gaveta e perdeu o contexto.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">03</span>
+            <h3>Decisão sem dados</h3>
+            <p>Sem histórico, não dá para saber o que vende mais, qual turno rende e onde está o erro.</p>
+          </article>
+        </div>
+        <div class="quote">
+          “Quanto deveria ter na gaveta? Quanto realmente tem?”
+          <small>A pergunta que o Caixa Fácil responde em segundos.</small>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Problema (45s):</strong> comece pela rotina real de um café ou padaria. "O fechamento vira uma conta de cabeça. O sistema existe para transformar essa conta em um fluxo confiável."</p>
+      </aside>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" aria-label="A solução">
+      <div class="slide-inner">
+        <p class="kicker">A solução</p>
+        <h2>Um caixa que fecha sozinho — e explica o resultado.</h2>
+        <div class="split wide-left mt-16">
+          <div class="grid grid-2">
+            <article class="card lime">
+              <span class="icon-round lime">◎</span>
+              <h3>Abertura com fundo de troco</h3>
+              <p>O operador informa o valor inicial e o sistema passa a calcular o dinheiro esperado.</p>
+            </article>
+            <article class="card">
+              <span class="icon-round">↔</span>
+              <h3>Vendas completas</h3>
+              <p>Itens, quantidades e forma de pagamento. O total é calculado no servidor, com preços do catálogo.</p>
+            </article>
+            <article class="card">
+              <span class="icon-round orange">↑</span>
+              <h3>Sangria e suprimento</h3>
+              <p>Retiradas e reforços entram na conta da gaveta sem planilha paralela.</p>
+            </article>
+            <article class="card">
+              <span class="icon-round blue">▤</span>
+              <h3>Fechamento e histórico</h3>
+              <p>Diferença, totais por forma de pagamento, relatório do dia e exportação em JSON.</p>
+            </article>
+          </div>
+          <figure class="figure">
+            <img class="screenshot" src="img/app-venda.jpeg" alt="Tela de nova venda com carrinho e formas de pagamento" />
+            <figcaption>Nova venda · carrinho, quantidades e forma de pagamento em uma tela.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Solução (30s):</strong> "São quatro blocos: abertura, venda, movimentos e fechamento. O diferencial é que o cálculo é do servidor, não do front. Isso evita fraude e erro de arredondamento."</p>
+      </aside>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" aria-label="Fluxo do caixa">
+      <div class="slide-inner">
+        <p class="kicker">Como funciona</p>
+        <h2>Da abertura ao relatório em cinco passos.</h2>
+        <div class="timeline">
+          <div class="step">
+            <b>1</b>
+            <h3>Abrir</h3>
+            <p>Fundo de troco de R$ 150,00.</p>
+          </div>
+          <div class="step">
+            <b>2</b>
+            <h3>Vender</h3>
+            <p>Café, pão de queijo, Pix, débito…</p>
+          </div>
+          <div class="step">
+            <b>3</b>
+            <h3>Movimentar</h3>
+            <p>Sangria para depósito e reforço de troco.</p>
+          </div>
+          <div class="step">
+            <b>4</b>
+            <h3>Fechar</h3>
+            <p>Conferir a gaveta e calcular a diferença.</p>
+          </div>
+          <div class="step">
+            <b>5</b>
+            <h3>Analisar</h3>
+            <p>Histórico, relatório e exportação JSON.</p>
+          </div>
+        </div>
+        <div class="demo-banner">
+          <span class="play">▶</span>
+          <span><strong>Demo ao vivo:</strong> abrir caixa → venda Pix → sangria → fechar sem diferença → exportar o fechamento.</span>
+          <span class="chip orange">2 minutos</span>
+        </div>
+        <div class="grid grid-3 mt-16">
+          <figure class="figure">
+            <img class="screenshot" src="img/app-historico.jpeg" alt="Histórico de fechamentos" style="height: 190px;" />
+            <figcaption>Histórico com diferenças e exportação.</figcaption>
+          </figure>
+          <figure class="figure">
+            <img class="screenshot" src="img/app-relatorio.jpeg" alt="Relatório do dia" style="height: 190px;" />
+            <figcaption>Relatório com faturamento e top produtos.</figcaption>
+          </figure>
+          <figure class="figure">
+            <img class="screenshot" src="img/app-produtos.jpeg" alt="Catálogo de produtos com importação JSON" style="height: 190px;" />
+            <figcaption>Catálogo com importação e exportação JSON.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Demo (1–2 min):</strong> execute o roteiro do arquivo docs/APRESENTACAO.md. Não pule a parte de fechar o caixa: é o momento "uau" — o sistema mostra o esperado, a diferença e o histórico.</p>
+        <p>Se a internet falhar, use os prints desta tela e o smoke test local.</p>
+      </aside>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" aria-label="Arquitetura">
+      <div class="slide-inner">
+        <p class="kicker">Arquitetura</p>
+        <h2>Uma VM, três stacks, tudo isolado.</h2>
+        <div class="diagram">
+          <div class="diagram-row">
+            <div class="node"><strong>Navegador</strong><span>React · responsivo</span></div>
+            <div class="node"><strong>Postman / Newman</strong><span>testes e documentação</span></div>
+            <div class="node"><strong>GitHub Actions</strong><span>CI/CD · SSH</span></div>
+          </div>
+          <div class="down-arrow">↓ HTTP :80 / :8080 / :8081 / :3000</div>
+          <div class="ec2">
+            <div class="ec2-label"><span>EC2 t3.small · Ubuntu 24.04 · Elastic IP</span><span>Docker Compose</span></div>
+            <div class="diagram-row">
+              <div class="node green"><strong>Produção :80</strong><span>Nginx + React → API Node</span></div>
+              <div class="arrow">→</div>
+              <div class="node orange"><strong>Staging :8080</strong><span>Nginx + React → API Node</span></div>
+              <div class="arrow">→</div>
+              <div class="node blue"><strong>Monitoramento</strong><span>Zabbix :8081 · Grafana :3000</span></div>
+            </div>
+            <div class="down-arrow">↓ rede Docker caixa_net</div>
+            <div class="diagram-row">
+              <div class="node dark"><strong>PostgreSQL 16</strong><span>caixa_prod · caixa_staging · zabbix</span></div>
+              <div class="node"><strong>Prometheus</strong><span>Docker exporter + Node Exporter</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><strong>1</strong><span>VM na AWS</span></div>
+          <div class="stat"><strong>2</strong><span>ambientes isolados</span></div>
+          <div class="stat"><strong>10</strong><span>containers</span></div>
+          <div class="stat"><strong>0</strong><span>portas de banco expostas</span></div>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Arquitetura (45s):</strong> "Produção e staging compartilham o host, mas têm bancos e portas separados. O PostgreSQL só é acessível pela rede Docker. O Nginx faz proxy de /api, então não existe CORS."</p>
+        <p>Se perguntarem por que não duas VMs: custo e tempo; o isolamento lógico já demonstra o fluxo.</p>
+      </aside>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" aria-label="Dados e API">
+      <div class="slide-inner">
+        <p class="kicker">Dados e API</p>
+        <h2>O fechamento é calculado no servidor.</h2>
+        <div class="split">
+          <div>
+            <div class="grid grid-2">
+              <div class="card"><h3>produtos</h3><p>Nome, preço, ativo. Base do catálogo.</p></div>
+              <div class="card"><h3>sessoes_caixa</h3><p>Abertura, fechamento, diferença e snapshot.</p></div>
+              <div class="card"><h3>vendas + itens</h3><p>Forma de pagamento e preço congelado no momento da venda.</p></div>
+              <div class="card"><h3>movimentos_caixa</h3><p>Sangrias e suprimentos vinculados à sessão.</p></div>
+            </div>
+            <div class="formula mt-16">
+              <b>dinheiro_esperado</b> = fundo + vendas em dinheiro + suprimentos − sangrias<br />
+              <b>diferença</b> = dinheiro contado − dinheiro esperado
+            </div>
+          </div>
+          <div>
+            <p class="mini-label">API REST · JSON</p>
+            <ul class="list-clean mt-8">
+              <li><b>GET</b><span>/api/caixa/atual · /produtos · /relatorio/dia</span></li>
+              <li><b>POST</b><span>/caixa/abrir · /vendas · /caixa/fechar</span></li>
+              <li><b>GET</b><span>/produtos/export · /fechamentos/:id/export</span></li>
+              <li><b>POST</b><span>/produtos/import · multipart .json</span></li>
+              <li><b>GET</b><span>/health · status, banco, ambiente, versão</span></li>
+            </ul>
+            <div class="code mt-16"><span class="c">// venda com múltiplos itens</span>
+POST /api/vendas
+{
+  "forma_pagamento": "pix",
+  "itens": [
+    { "produto_id": 1, "quantidade": 2 },
+    { "produto_id": 4, "quantidade": 1 }
+  ]
+}</div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Dados (30s):</strong> "O preço do produto é copiado para o item da venda; mudar o catálogo depois não reescreve o histórico. O fechamento grava um JSON com o resumo, então o histórico não depende de recálculo."</p>
+      </aside>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" aria-label="Docker">
+      <div class="slide-inner">
+        <p class="kicker">Docker</p>
+        <h2>Cada peça em seu container. Um comando sobe tudo.</h2>
+        <div class="grid grid-4 mt-16">
+          <article class="card">
+            <span class="icon-round lime">▣</span>
+            <h3>Front-end</h3>
+            <p>React + Vite, build multi-stage e Nginx servindo os arquivos e o proxy <b>/api</b>.</p>
+          </article>
+          <article class="card">
+            <span class="icon-round">⌁</span>
+            <h3>API</h3>
+            <p>Node 22 Alpine, usuário não-root, healthcheck e validação Zod.</p>
+          </article>
+          <article class="card">
+            <span class="icon-round blue">◫</span>
+            <h3>Banco</h3>
+            <p>PostgreSQL 16 com volume, init idempotente e quatro bancos isolados.</p>
+          </article>
+          <article class="card">
+            <span class="icon-round orange">◉</span>
+            <h3>Observabilidade</h3>
+            <p>Zabbix, Grafana, Prometheus, cAdvisor, Node Exporter e um exporter Docker próprio.</p>
+          </article>
+        </div>
+        <div class="split mt-16">
+          <div class="code"><span class="c"># infraestrutura: banco + monitoramento</span>
+docker compose -f infra/docker-compose.yml \
+  --env-file infra/.env up -d
+
+<span class="c"># aplicação: produção e staging</span>
+docker compose -f deploy/docker-compose.app.yml \
+  --env-file deploy/.env up -d --build</div>
+          <div>
+            <div class="stat-row" style="margin-top:0">
+              <div class="stat"><strong>10</strong><span>containers</span></div>
+              <div class="stat"><strong>4</strong><span>volumes</span></div>
+              <div class="stat"><strong>3</strong><span>redes isoladas</span></div>
+            </div>
+            <p class="small mt-12 muted">Healthchecks em web e API, <b>restart: unless-stopped</b>, limites de memória e <b>no-new-privileges</b>. O build da aplicação é feito na própria VM no deploy.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Docker (30s):</strong> "O front é multi-stage: compila com Node e serve com Nginx. A API roda como usuário node. O banco tem volume. O Compose tem healthcheck e limites. O comando de deploy é literalmente git pull + compose up --build."</p>
+      </aside>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" aria-label="Git e branches">
+      <div class="slide-inner">
+        <p class="kicker">Git & branches</p>
+        <h2>Três branches, um fluxo previsível.</h2>
+        <div class="branches">
+          <div class="lane">
+            <span class="lane-label">master</span>
+            <div class="lane-track">
+              <span class="lane-dot" style="left: 18%"></span>
+              <span class="lane-dot" style="left: 52%"></span>
+              <span class="lane-dot" style="left: 86%"></span>
+            </div>
+            <span class="lane-tag">produção · :80</span>
+          </div>
+          <div class="lane">
+            <span class="lane-label">staging</span>
+            <div class="lane-track">
+              <span class="lane-dot orange" style="left: 26%"></span>
+              <span class="lane-dot orange" style="left: 60%"></span>
+              <span class="lane-dot orange" style="left: 86%"></span>
+            </div>
+            <span class="lane-tag">homologação · :8080</span>
+          </div>
+          <div class="lane">
+            <span class="lane-label">develop</span>
+            <div class="lane-track">
+              <span class="lane-dot lime" style="left: 18%"></span>
+              <span class="lane-dot lime" style="left: 38%"></span>
+              <span class="lane-dot lime" style="left: 58%"></span>
+              <span class="lane-dot lime" style="left: 78%"></span>
+            </div>
+            <span class="lane-tag">integração</span>
+          </div>
+          <div class="lane">
+            <span class="lane-label">feature/*</span>
+            <div class="lane-track">
+              <span class="lane-dot" style="left: 20%"></span>
+              <span class="lane-dot" style="left: 32%"></span>
+              <span class="lane-dot" style="left: 44%"></span>
+            </div>
+            <span class="lane-tag">funcionalidades</span>
+          </div>
+        </div>
+        <div class="grid grid-3 mt-20">
+          <div class="card"><h3>feature/*</h3><p>Uma funcionalidade por branch, commits pequenos e revisáveis.</p></div>
+          <div class="card"><h3>develop → staging</h3><p>Integração e validação em homologação com smoke test automático.</p></div>
+          <div class="card"><h3>staging → master</h3><p>Promoção para produção com o mesmo pipeline e health check.</p></div>
+        </div>
+        <p class="small muted mt-12">Repositório público no GitHub · 3 branches principais + feature branches · histórico de commits reais.</p>
+      </div>
+      <aside class="notes">
+        <p><strong>Git (30s):</strong> "A regra é simples: feature entra em develop; develop é promovida para staging; staging é promovida para master. Cada branch tem um destino claro e um deploy associado."</p>
+      </aside>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" aria-label="CI/CD e AWS">
+      <div class="slide-inner">
+        <p class="kicker">CI/CD + AWS</p>
+        <h2>Do push ao ar em poucos minutos.</h2>
+        <div class="pipeline">
+          <div class="pipeline-step"><b>1 · Push</b><span>staging ou master</span></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step"><b>2 · Testes</b><span>7 testes · Postgres</span></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step"><b>3 · Build</b><span>React + imagens</span></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step"><b>4 · SSH</b><span>git reset --hard</span></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step"><b>5 · Compose</b><span>up -d --build</span></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step"><b>6 · Health</b><span>/api/health</span></div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step"><b>7 · Smoke</b><span>fluxo completo</span></div>
+        </div>
+        <div class="split mt-16">
+          <div class="card dark">
+            <p class="kicker" style="color: var(--lime); margin-bottom: 6px;">Produção na AWS</p>
+            <h3 style="font-size: 24px;">EC2 t3.small · Elastic IP</h3>
+            <p style="margin-top: 8px;">Ubuntu 24.04, Docker Engine + Compose, 20 GB gp3 e swap de 2 GB. Security Group libera 80, 8080, 8081 e 3000; SSH restrito ao IP do apresentador.</p>
+            <div class="chips">
+              <span class="chip dark">prod :80</span>
+              <span class="chip dark">staging :8080</span>
+              <span class="chip dark">Zabbix :8081</span>
+              <span class="chip dark">Grafana :3000</span>
+            </div>
+          </div>
+          <div>
+            <div class="stat-row" style="margin-top:0">
+              <div class="stat"><strong>2</strong><span>workflows de deploy</span></div>
+              <div class="stat"><strong>15m</strong><span>timeout de segurança</span></div>
+              <div class="stat"><strong>3</strong><span>secrets (host, user, key)</span></div>
+            </div>
+            <p class="small mt-12 muted">O deploy só roda depois que testes e build passam. O staging executa o smoke test completo contra a URL pública; a produção valida o health check.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>CI/CD (45s):</strong> "O GitHub Actions roda testes com Postgres, builda o front e as imagens. Depois entra por SSH, faz fetch/reset e compose up -d --build. No staging, roda o smoke test completo. Se o health falhar, o job fica vermelho e mostra os logs."</p>
+        <p>Mostrar a aba Actions com os workflows verdes.</p>
+      </aside>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" aria-label="Monitoramento">
+      <div class="slide-inner">
+        <p class="kicker">Monitoramento</p>
+        <h2>Zabbix diz se está no ar. Grafana mostra como está.</h2>
+        <div class="monitor-grid">
+          <article class="monitor-card">
+            <h3><span class="icon-round orange" style="margin:0; width:30px; height:30px; border-radius:9px;">◉</span> Zabbix 7.0</h3>
+            <img class="shot" src="img/zabbix-latest.jpeg" alt="Zabbix Latest data mostrando o item de health check" />
+            <ul>
+              <li>VM via agente + APIs de produção e staging via HTTP.</li>
+              <li>Item <b>web.health.body</b> a cada 30 s; trigger de alta prioridade se o status não for ok ou faltar dados por 3 min.</li>
+              <li>Instalado em Docker; recuperação automática quando o health volta.</li>
+            </ul>
+          </article>
+          <article class="monitor-card">
+            <h3><span class="icon-round lime" style="margin:0; width:30px; height:30px; border-radius:9px;">▥</span> Grafana + Prometheus</h3>
+            <img class="shot" src="img/grafana-containers.jpeg" alt="Dashboard de containers no Grafana" />
+            <ul>
+              <li>Dashboard provisionado: CPU, memória, rede e disco por container.</li>
+              <li>Exporter Docker próprio garante nomes legíveis mesmo no Docker Desktop.</li>
+              <li>Node Exporter + dashboard de host: CPU, memória, disco, load e I/O.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Monitoramento (45s):</strong> "O Zabbix responde disponibilidade e dispara trigger; o Grafana responde capacidade e tendência. O item do Zabbix consulta o health a cada 30 segundos. No Grafana, os dashboards já sobem provisionados, sem cliques."</p>
+      </aside>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" aria-label="Postman">
+      <div class="slide-inner">
+        <p class="kicker">Postman</p>
+        <h2>A API testada e documentada.</h2>
+        <div class="stat-row" style="margin-top: 10px;">
+          <div class="stat"><strong>17</strong><span>requests</span></div>
+          <div class="stat"><strong>38</strong><span>assertions</span></div>
+          <div class="stat"><strong>0</strong><span>falhas</span></div>
+          <div class="stat"><strong>77 ms</strong><span>tempo médio</span></div>
+        </div>
+        <div class="split mt-16">
+          <div>
+            <p class="mini-label">Collection · pastas</p>
+            <ul class="list-clean mt-8">
+              <li><b>00 — Saúde</b><span>status, banco, versão</span></li>
+              <li><b>01 — Produtos</b><span>lista, criação, export, import</span></li>
+              <li><b>02 — Caixa</b><span>consulta, abertura, movimentos</span></li>
+              <li><b>03 — Vendas</b><span>criação e listagem</span></li>
+              <li><b>04 — Fechamento</b><span>resumo, fechamento, histórico</span></li>
+              <li><b>05 — Relatório</b><span>totais e ranking</span></li>
+            </ul>
+          </div>
+          <div>
+            <div class="card lime">
+              <h3>Transferência de arquivos JSON</h3>
+              <p><b>Upload:</b> POST multipart/form-data com o campo <code>file</code>. A API valida e faz upsert do catálogo.</p>
+              <p><b>Download:</b> respostas com <code>Content-Disposition: attachment</code> para produtos e fechamentos.</p>
+            </div>
+            <div class="code mt-12"><span class="c"># executa a collection inteira no CI/local</span>
+npx newman run postman/CaixaFacil.postman_collection.json \
+  -e postman/CaixaFacil-Local.postman_environment.json \
+  --working-dir .</div>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Postman (30s):</strong> "São 17 requisições e 38 asserções. A collection é reexecutável: se o caixa estiver aberto, ela reaproveita e fecha ao final. Rodamos via Newman no CI e localmente. A documentação é publicada no Postman."</p>
+      </aside>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide" aria-label="Resultados">
+      <div class="slide-inner">
+        <p class="kicker">Resultados</p>
+        <h2>Requisitos entregues, ponta a ponta.</h2>
+        <div class="checks">
+          <div class="check">GET e POST com JSON</div>
+          <div class="check">Front-end React + back-end Node</div>
+          <div class="check">PostgreSQL com criação e alteração</div>
+          <div class="check">Docker para app, banco e monitoramento</div>
+          <div class="check">3+ branches no GitHub</div>
+          <div class="check">Deploy automático de staging e master</div>
+          <div class="check">Máquina de produção na AWS</div>
+          <div class="check">Zabbix via Docker + trigger real</div>
+          <div class="check">Grafana com containers e host</div>
+          <div class="check">Postman com testes e documentação</div>
+          <div class="check">Importação e exportação de arquivos JSON</div>
+          <div class="check">README, diagramas e roteiro de apresentação</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><strong>7/7</strong><span>testes do back-end</span></div>
+          <div class="stat"><strong>16</strong><span>verificações de smoke</span></div>
+          <div class="stat"><strong>38</strong><span>asserções Postman</span></div>
+          <div class="stat"><strong>10</strong><span>containers monitorados</span></div>
+        </div>
+        <p class="small muted mt-12">O provisionamento da EC2 e a configuração dos secrets são guiados pelo arquivo <b>guia-aws/index.html</b>; o restante do fluxo é automatizado.</p>
+      </div>
+      <aside class="notes">
+        <p><strong>Resultados (30s):</strong> percorra rapidamente os checks. "Os números que importam: 7 testes de back-end, 16 verificações de ponta a ponta, 38 asserções de API e 10 containers monitorados."</p>
+        <p>Se o deploy na AWS já estiver feito, mostre a URL de produção e o workflow verde.</p>
+      </aside>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide" aria-label="Aprendizados">
+      <div class="slide-inner">
+        <p class="kicker">Aprendizados</p>
+        <h2>O que fica além do código.</h2>
+        <div class="grid grid-3 mt-20">
+          <article class="card lime">
+            <span class="icon-round lime">↗</span>
+            <h3>Local não é produção</h3>
+            <p>Memória, DNS, portas, permissões e volumes se comportam diferente na nuvem. O provisionamento idempotente foi essencial.</p>
+          </article>
+          <article class="card">
+            <span class="icon-round orange">⚙</span>
+            <h3>Automação reduz erro</h3>
+            <p>Scripts de setup, bootstrap do Zabbix e pipelines tiraram o deploy da memória e do clique manual.</p>
+          </article>
+          <article class="card">
+            <span class="icon-round blue">◉</span>
+            <h3>Observabilidade fecha o ciclo</h3>
+            <p>Sem health check, trigger e dashboards, não dá para afirmar que está funcionando — só para torcer.</p>
+          </article>
+        </div>
+        <div class="quote mt-20" style="font-size: 19px;">
+          Próximos passos: autenticação, HTTPS com ACM, backups gerenciados, alertas no Slack/e-mail e deploy blue-green.
+        </div>
+      </div>
+      <aside class="notes">
+        <p><strong>Aprendizados (20s):</strong> escolha um ou dois pontos e conecte com a experiência do grupo. Não leia os três cards.</p>
+      </aside>
+    </section>
+
+    <!-- 14 -->
+    <section class="slide" aria-label="Obrigado">
+      <div class="slide-inner" style="text-align:center; padding-top: 6vh;">
+        <p class="kicker" style="justify-content:center;">Caixa Fácil · DevOps 2026</p>
+        <h1 style="font-size: clamp(58px, 8vw, 104px);">Obrigado.</h1>
+        <p class="lead" style="margin: 18px auto 0;">Perguntas?</p>
+        <div class="chips" style="justify-content:center; margin-top: 24px;">
+          <span class="chip">github.com/ThiagojFalcao/caixa-facil</span>
+          <span class="chip">Produção · SEU_IP</span>
+          <span class="chip">Zabbix · :8081</span>
+          <span class="chip">Grafana · :3000</span>
+        </div>
+        <p class="small muted mt-20">Equipe de 5 · apresentação de 08/12/2026 · documentação no Teams</p>
+      </div>
+      <aside class="notes">
+        <p><strong>Encerramento:</strong> "Obrigado. Estamos à disposição para perguntas." Tenha à mão as respostas do arquivo docs/APRESENTACAO.md.</p>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="bottombar">
+    <span>Caixa Fácil · controle de caixa para pequenos negócios</span>
+    <span class="hints">← → navegar · <kbd>N</kbd> notas · <kbd>F</kbd> tela cheia · <kbd>Home</kbd> início</span>
+  </footer>
+
+  <div class="notes-drawer" id="notesDrawer">
+    <div class="notes-head">
+      <span>Notas do apresentador · <span id="notesSlide">1</span></span>
+      <button type="button" id="notesClose">Fechar (N)</button>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const total = slides.length;
+    let current = 0;
+    let notesOpen = false;
+
+    const progressBar = document.getElementById("progressBar");
+    const counter = document.getElementById("counter");
+    const notesDrawer = document.getElementById("notesDrawer");
+    const notesBody = document.getElementById("notesBody");
+    const notesSlide = document.getElementById("notesSlide");
+
+    function fromHash() {
+      const match = window.location.hash.match(/slide-(\d+)/);
+      if (!match) return 0;
+      return Math.min(total - 1, Math.max(0, Number(match[1]) - 1));
+    }
+
+    function show(index, { updateHash = true } = {}) {
+      current = Math.min(total - 1, Math.max(0, index));
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("active", i === current);
+        slide.scrollTop = 0;
+      });
+      progressBar.style.width = `${((current + 1) / total) * 100}%`;
+      counter.textContent = `${current + 1} / ${total}`;
+      notesSlide.textContent = current + 1;
+      const notes = slides[current].querySelector(".notes");
+      notesBody.innerHTML = notes ? notes.innerHTML : "";
+      if (updateHash) {
+        history.replaceState(null, "", `#slide-${current + 1}`);
+      }
+    }
+
+    function next() { show(current + 1); }
+    function prev() { show(current - 1); }
+
+    function toggleNotes(force) {
+      notesOpen = typeof force === "boolean" ? force : !notesOpen;
+      notesDrawer.classList.toggle("open", notesOpen);
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (error) {
+        console.warn("Tela cheia indisponível:", error);
+      }
+    }
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key;
+      if (key === "ArrowRight" || key === "ArrowDown" || key === " " || key === "PageDown") {
+        event.preventDefault();
+        next();
+      } else if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") {
+        event.preventDefault();
+        prev();
+      } else if (key === "Home") {
+        event.preventDefault();
+        show(0);
+      } else if (key === "End") {
+        event.preventDefault();
+        show(total - 1);
+      } else if (key === "n" || key === "N") {
+        event.preventDefault();
+        toggleNotes();
+      } else if (key === "f" || key === "F") {
+        event.preventDefault();
+        toggleFullscreen();
+      } else if (key === "Escape") {
+        toggleNotes(false);
+      }
+    });
+
+    document.getElementById("notesBtn").addEventListener("click", () => toggleNotes());
+    document.getElementById("notesClose").addEventListener("click", () => toggleNotes(false));
+    document.getElementById("fsBtn").addEventListener("click", toggleFullscreen);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("deck").addEventListener("click", (event) => {
+      if (event.target.closest("a, button, .notes-drawer")) return;
+      if (window.innerWidth > 760) next();
+    });
+
+    let touchStartX = 0;
+    document.addEventListener("touchstart", (event) => {
+      touchStartX = event.changedTouches[0].clientX;
+    }, { passive: true });
+    document.addEventListener("touchend", (event) => {
+      const delta = event.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(delta) > 50) {
+        if (delta < 0) next();
+        else prev();
+      }
+    }, { passive: true });
+
+    window.addEventListener("hashchange", () => show(fromHash(), { updateHash: false }));
+
+    show(fromHash(), { updateHash: false });
+  </script>
+</body>
+</html>

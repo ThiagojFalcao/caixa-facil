@@ -1,0 +1,74 @@
+name: ${APP_NAME:-caixa}
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: caixa-facil-api:${APP_VERSION:-local}
+    container_name: ${APP_NAME:-caixa}-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      APP_ENV: ${APP_ENV:-local}
+      APP_VERSION: ${APP_VERSION:-local}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-caixa_prod}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+      TZ: America/Sao_Paulo
+    expose:
+      - "3000"
+    networks:
+      - default
+      - caixa_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    mem_limit: 256m
+
+  web:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    image: caixa-facil-web:${APP_VERSION:-local}
+    container_name: ${APP_NAME:-caixa}-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8088}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - default
+      - caixa_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    mem_limit: 64m
+
+networks:
+  default:
+  caixa_net:
+    external: true
+    name: caixa_net

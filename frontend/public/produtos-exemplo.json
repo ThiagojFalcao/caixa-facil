@@ -1,0 +1,10 @@
+{
+  "exportado_em": "2026-12-07T12:00:00.000Z",
+  "total": 4,
+  "produtos": [
+    { "nome": "Cappuccino", "preco": 11.5 },
+    { "nome": "Croissant", "preco": 9.0 },
+    { "nome": "Chá gelado", "preco": 7.5 },
+    { "nome": "Cookie de chocolate", "preco": 6.0 }
+  ]
+}

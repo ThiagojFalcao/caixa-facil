@@ -1,0 +1,630 @@
+{
+  "info": {
+    "_postman_id": "caixa-facil-2026",
+    "name": "Caixa Fácil — API DevOps",
+    "description": "Testes de API e documentação do Caixa Fácil. Execute a collection na ordem: Saúde → Produtos → Caixa → Vendas → Fechamento → Relatório. A collection é reexecutável: se o caixa estiver aberto, ela reaproveita a sessão e fecha ao final.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 — Saúde",
+      "item": [
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('API e banco saudáveis', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.eql('ok');",
+                  "  pm.expect(body.db).to.eql('ok');",
+                  "  pm.expect(body.ambiente).to.be.a('string');",
+                  "  pm.expect(body.versao).to.be.a('string');",
+                  "});",
+                  "pm.test('Responde em menos de 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Verifica se a API está no ar e se o PostgreSQL responde. Também retorna ambiente e versão implantada."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 — Produtos",
+      "item": [
+        {
+          "name": "Listar produtos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna lista de produtos', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.produtos).to.be.an('array');",
+                  "  pm.expect(body.produtos.length).to.be.at.least(1);",
+                  "  pm.expect(body.produtos[0]).to.have.keys(['id', 'nome', 'preco', 'ativo', 'criado_em']);",
+                  "  pm.collectionVariables.set('produtoId', body.produtos[0].id);",
+                  "});",
+                  "pm.test('Responde em menos de 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produtos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "produtos"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar produto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Produto criado com os dados enviados', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.produto.nome).to.include('Produto Postman');",
+                  "  pm.expect(body.produto.preco).to.eql(9.9);",
+                  "  pm.collectionVariables.set('produtoId', body.produto.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Produto Postman {{$timestamp}}\",\n  \"preco\": 9.9\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produtos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "produtos"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Exportar produtos (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta é um download JSON', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "pm.test('Arquivo contém a lista de produtos', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.produtos).to.be.an('array');",
+                  "  pm.expect(body.produtos.length).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produtos/export",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "produtos", "export"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Importar produtos (upload JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Produtos importados', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.importados).to.be.at.least(1);",
+                  "  pm.expect(body.mensagem).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/produtos-exemplo.json",
+                  "description": "Arquivo JSON com a lista de produtos."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produtos/import",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "produtos", "import"]
+            },
+            "description": "Envia um arquivo .json via multipart/form-data. O campo deve se chamar file."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 — Caixa",
+      "item": [
+        {
+          "name": "Consultar caixa atual",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna o estado do caixa', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('aberto');",
+                  "  pm.expect(body.hoje).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "  if (body.aberto) {",
+                  "    pm.expect(body.sessao).to.have.property('id');",
+                  "    pm.expect(body.resumo).to.have.property('dinheiro_esperado');",
+                  "    pm.collectionVariables.set('sessaoId', body.sessao.id);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/caixa/atual",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "caixa", "atual"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Abrir caixa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Caixa aberto ou já estava aberto', () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "const body = pm.response.json();",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test('Fundo de troco registrado', () => pm.expect(body.sessao.valor_abertura).to.eql(100));",
+                  "  pm.collectionVariables.set('sessaoId', body.sessao.id);",
+                  "} else {",
+                  "  pm.test('Sessão existente informada', () => pm.expect(body.detalhes).to.have.property('sessao_id'));",
+                  "  pm.collectionVariables.set('sessaoId', body.detalhes.sessao_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor_abertura\": 100\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/caixa/abrir",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "caixa", "abrir"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar sangria",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Sangria registrada', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.movimento.tipo).to.eql('sangria');",
+                  "  pm.expect(body.movimento.valor).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"sangria\",\n  \"valor\": 10,\n  \"descricao\": \"Teste Postman\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/caixa/movimentos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "caixa", "movimentos"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar suprimento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Suprimento registrado', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.movimento.tipo).to.eql('suprimento');",
+                  "  pm.expect(body.movimento.valor).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"suprimento\",\n  \"valor\": 5,\n  \"descricao\": \"Teste Postman\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/caixa/movimentos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "caixa", "movimentos"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 — Vendas",
+      "item": [
+        {
+          "name": "Registrar venda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Venda calculada no servidor', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.venda.id).to.be.a('number');",
+                  "  pm.expect(body.venda.total).to.be.above(0);",
+                  "  pm.expect(body.venda.forma_pagamento).to.eql('pix');",
+                  "  pm.expect(body.venda.itens.length).to.be.at.least(1);",
+                  "  pm.collectionVariables.set('vendaId', body.venda.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"forma_pagamento\": \"pix\",\n  \"itens\": [\n    { \"produto_id\": {{produtoId}}, \"quantidade\": 1 }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vendas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vendas"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar vendas do dia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista de vendas do dia', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.vendas).to.be.an('array');",
+                  "  pm.expect(body.vendas.length).to.be.at.least(1);",
+                  "  pm.expect(body.qtd_vendas).to.be.at.least(1);",
+                  "  pm.expect(body.total).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vendas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vendas"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 — Fechamento",
+      "item": [
+        {
+          "name": "Consultar resumo antes de fechar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Caixa aberto', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Resumo calculado', () => {",
+                  "  pm.expect(body.aberto).to.eql(true);",
+                  "  pm.expect(body.resumo.por_forma).to.have.keys(['dinheiro', 'pix', 'debito', 'credito']);",
+                  "  pm.expect(body.resumo.dinheiro_esperado).to.be.a('number');",
+                  "  pm.collectionVariables.set('dinheiroEsperado', body.resumo.dinheiro_esperado);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/caixa/atual",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "caixa", "atual"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fechar caixa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Caixa fechado sem diferença', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.sessao.status).to.eql('fechada');",
+                  "  pm.expect(body.resumo.diferenca).to.eql(0);",
+                  "  pm.collectionVariables.set('fechamentoId', body.sessao.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor_informado\": {{dinheiroEsperado}},\n  \"observacao\": \"Fechamento via Postman\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/caixa/fechar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "caixa", "fechar"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Histórico de fechamentos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Fechamento recém-criado aparece no histórico', () => {",
+                  "  const body = pm.response.json();",
+                  "  const fechamentoId = pm.collectionVariables.get('fechamentoId');",
+                  "  pm.expect(body.fechamentos).to.be.an('array');",
+                  "  pm.expect(body.fechamentos.some((item) => item.id === fechamentoId)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/fechamentos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "fechamentos"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detalhe do fechamento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Detalhe com vendas e movimentos', () => {",
+                  "  const body = pm.response.json().fechamento;",
+                  "  pm.expect(body.sessao.status).to.eql('fechada');",
+                  "  pm.expect(body.vendas.length).to.be.at.least(1);",
+                  "  pm.expect(body.movimentos.length).to.be.at.least(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/fechamentos/{{fechamentoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "fechamentos", "{{fechamentoId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Exportar fechamento (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Download do fechamento', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.sessao).to.have.property('id');",
+                  "  pm.expect(body.vendas).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/fechamentos/{{fechamentoId}}/export",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "fechamentos", "{{fechamentoId}}", "export"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 — Relatório",
+      "item": [
+        {
+          "name": "Relatório do dia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Totais e ranking do dia', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.totais.qtd_vendas).to.be.at.least(1);",
+                  "  pm.expect(body.totais.total).to.be.above(0);",
+                  "  pm.expect(body.totais.ticket_medio).to.be.above(0);",
+                  "  pm.expect(body.por_forma).to.be.an('array');",
+                  "  pm.expect(body.top_produtos).to.be.an('array');",
+                  "});",
+                  "pm.test('Responde em menos de 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/relatorio/dia",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "relatorio", "dia"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Variáveis de apoio para execuções reexecutáveis.",
+          "pm.collectionVariables.set('execucao', new Date().toISOString());"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8088" },
+    { "key": "produtoId", "value": "" },
+    { "key": "sessaoId", "value": "" },
+    { "key": "vendaId", "value": "" },
+    { "key": "fechamentoId", "value": "" },
+    { "key": "dinheiroEsperado", "value": "" }
+  ]
+}

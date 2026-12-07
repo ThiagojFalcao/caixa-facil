@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Passo a passo para colocar o Caixa Fácil na AWS" />
+  <title>Caixa Fácil — Guia de Deploy na AWS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4efe5;
+      --surface: #fffdf8;
+      --surface-2: #faf6ee;
+      --ink: #1b2a22;
+      --muted: #68756c;
+      --line: #e2d9c9;
+      --line-strong: #d2c6b1;
+      --green: #1f5c46;
+      --deep: #0f2e24;
+      --lime: #d7e89a;
+      --orange: #df7a2f;
+      --orange-soft: #fbe7d6;
+      --blue: #3c6e8f;
+      --blue-soft: #e3eef4;
+      --red: #b44536;
+      --red-soft: #f7e3df;
+      --font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --display: "Fraunces", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 90% -5%, rgba(215, 232, 154, 0.28), transparent 30%),
+        radial-gradient(circle at -5% 100%, rgba(223, 122, 47, 0.08), transparent 25%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--green); }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 26px 20px 20px;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(215, 232, 154, 0.16), transparent 38%),
+        linear-gradient(180deg, #174433, var(--deep));
+      color: #f4efe5;
+      overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding-bottom: 22px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px;
+      border-radius: 13px; background: var(--lime); color: var(--deep);
+    }
+    .brand strong { display: block; font-family: var(--display); font-size: 19px; font-weight: 600; letter-spacing: -0.4px; }
+    .brand span { display: block; color: rgba(244, 239, 229, 0.55); font-size: 10px; }
+    .progress-card {
+      margin-bottom: 18px; padding: 13px; border: 1px solid rgba(255,255,255,.1);
+      border-radius: 12px; background: rgba(255,255,255,.06);
+    }
+    .progress-card-top { display: flex; justify-content: space-between; gap: 10px; color: rgba(244,239,229,.62); font-size: 10px; }
+    .progress-card strong { color: var(--lime); font-size: 13px; }
+    .progress-track { height: 7px; margin-top: 8px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lime), var(--orange)); transition: width 300ms ease; }
+    .nav { display: flex; flex-direction: column; gap: 2px; }
+    .nav a {
+      display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 8px;
+      color: rgba(244,239,229,.68); text-decoration: none; font-size: 11.5px; font-weight: 500;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .nav a:hover, .nav a.active { background: rgba(215,232,154,.13); color: var(--lime); }
+    .nav a .n { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: 0 0 20px; border-radius: 6px; background: rgba(255,255,255,.08); color: rgba(244,239,229,.6); font-size: 9px; font-weight: 700; }
+    .nav a.active .n { background: var(--lime); color: var(--deep); }
+    .sidebar-actions { display: flex; flex-direction: column; gap: 7px; margin-top: auto; padding-top: 18px; }
+    .side-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+      padding: 9px 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px;
+      background: transparent; color: rgba(244,239,229,.78); font-size: 11px; font-weight: 600;
+    }
+    .side-btn:hover { background: rgba(255,255,255,.08); }
+    .main { width: 100%; max-width: 1040px; margin: 0 auto; padding: 46px 52px 80px; }
+    .hero {
+      padding: 30px 34px; border-radius: 22px;
+      background: linear-gradient(125deg, #174433 0%, var(--deep) 72%);
+      color: #fffdf8; box-shadow: 0 24px 50px -32px rgba(15,46,36,.8);
+    }
+    .kicker { margin: 0 0 8px; color: var(--orange); font-size: 10.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
+    .hero .kicker { color: var(--lime); }
+    h1 { margin: 0; font-family: var(--display); font-size: clamp(32px, 4vw, 48px); font-weight: 600; letter-spacing: -1.3px; line-height: 1.05; }
+    h2 { margin: 0 0 8px; font-family: var(--display); font-size: 27px; font-weight: 600; letter-spacing: -0.6px; line-height: 1.15; }
+    h3 { margin: 0 0 5px; font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: -0.2px; }
+    p { margin: 0 0 10px; }
+    .hero p { max-width: 700px; color: rgba(255,253,248,.7); font-size: 14px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; color: rgba(255,253,248,.8); font-size: 10.5px; }
+    .pill.on { border-color: transparent; background: var(--lime); color: var(--deep); font-weight: 700; }
+    .section { margin-top: 42px; scroll-margin-top: 24px; }
+    .section-head { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 14px; }
+    .step-num {
+      display: grid; place-items: center; width: 35px; height: 35px; flex: 0 0 35px;
+      border-radius: 11px; background: var(--green); color: #fffdf8;
+      font-family: var(--display); font-size: 17px; font-weight: 600;
+    }
+    .section-head p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+    .card { padding: 20px 22px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: 0 10px 24px -24px rgba(15,46,36,.4); }
+    .card + .card { margin-top: 12px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .tiny { font-size: 10.5px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+    .callout { display: flex; gap: 11px; padding: 13px 15px; border-radius: 11px; font-size: 12.5px; line-height: 1.5; }
+    .callout strong { display: block; margin-bottom: 2px; }
+    .callout.tip { border: 1px solid #c9dcce; background: #eef7ef; color: #2f6047; }
+    .callout.warn { border: 1px solid #efd2b7; background: #fff7ee; color: #8b4d1c; }
+    .callout.info { border: 1px solid #c7dae5; background: #f1f7fa; color: #315d79; }
+    .callout.danger { border: 1px solid #ecc9c2; background: #fcf0ed; color: #8f3a2f; }
+    .callout + .callout { margin-top: 9px; }
+    .cmd-wrap { position: relative; margin: 10px 0; }
+    pre.cmd {
+      margin: 0; padding: 14px 46px 14px 16px; border-radius: 11px;
+      background: #10261d; color: #dfe9df; font-size: 11.5px; line-height: 1.65;
+      overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    pre.cmd .c { color: #8fb79c; }
+    pre.cmd .g { color: var(--lime); }
+    pre.cmd .o { color: #f0a269; }
+    .copy {
+      position: absolute; top: 8px; right: 8px; display: grid; place-items: center;
+      width: 30px; height: 30px; border: 1px solid rgba(255,255,255,.16); border-radius: 7px;
+      background: rgba(255,255,255,.06); color: rgba(255,255,255,.7); font-size: 10px;
+    }
+    .copy:hover { background: rgba(255,255,255,.14); color: #fff; }
+    .copy.done { background: var(--lime); color: var(--deep); border-color: transparent; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .tag { display: inline-flex; padding: 3px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 9.5px; font-weight: 700; white-space: nowrap; }
+    .tag.green { background: #e3efe6; color: var(--green); }
+    .tag.orange { background: var(--orange-soft); color: #96501b; }
+    .tag.blue { background: var(--blue-soft); color: var(--blue); }
+    .checklist { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
+    .check-item { display: flex; align-items: flex-start; gap: 9px; padding: 8px 0; border-bottom: 1px solid rgba(226,217,201,.7); cursor: pointer; font-size: 12.5px; }
+    .check-item:last-child { border-bottom: 0; }
+    .check-item input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--green); flex: 0 0 16px; }
+    .check-item.done span { color: var(--muted); text-decoration: line-through; }
+    .check-item span { flex: 1; }
+    .check-item b { color: var(--green); }
+    .url-table code { font-size: 11px; background: var(--surface-2); padding: 2px 5px; border-radius: 5px; }
+    .divider { height: 1px; margin: 22px 0; background: var(--line); }
+    .footer { margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .quick {
+      display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-top: 12px;
+    }
+    .quick div { padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+    .quick strong { display: block; color: var(--green); font-family: var(--display); font-size: 20px; font-weight: 600; }
+    .quick span { color: var(--muted); font-size: 10px; }
+    .top-mobile { display: none; }
+    @media (max-width: 900px) {
+      .layout { display: block; }
+      .sidebar { position: static; width: 100%; height: auto; padding: 14px 16px; }
+      .brand { padding-bottom: 10px; }
+      .progress-card { display: none; }
+      .nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+      .nav a { flex: 0 0 auto; padding: 7px 9px; font-size: 10.5px; }
+      .nav a .n { display: none; }
+      .sidebar-actions { display: none; }
+      .main { padding: 24px 18px 50px; }
+      .hero { padding: 24px; }
+      .grid-2, .grid-3, .quick { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { margin: 14mm; }
+      body { background: #fff; font-size: 11pt; }
+      .layout { display: block; }
+      .sidebar, .copy, .top-mobile { display: none !important; }
+      .main { max-width: none; padding: 0; }
+      .hero { box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .card, .callout, pre.cmd, table { break-inside: avoid; }
+      .section { margin-top: 26px; }
+      a { color: inherit; text-decoration: underline; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v10M9 9h5a2.4 2.4 0 0 1 0 4.8H9" />
+        </svg>
+      </span>
+      <div><strong>Caixa Fácil</strong><span>Guia de deploy AWS</span></div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-card-top"><span>Seu progresso</span><strong id="progressLabel">0%</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-card-top" style="margin-top:6px;"><span id="progressCount">0 de 14 passos</span><span>salvo neste navegador</span></div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <a href="#visao"><span class="n">0</span> Visão geral</a>
+      <a href="#antes"><span class="n">1</span> Antes de começar</a>
+      <a href="#orcamento"><span class="n">2</span> Alerta de custo</a>
+      <a href="#ec2"><span class="n">3</span> Criar a EC2</a>
+      <a href="#ip"><span class="n">4</span> Elastic IP</a>
+      <a href="#ssh"><span class="n">5</span> Conectar por SSH</a>
+      <a href="#setup"><span class="n">6</span> Provisionar</a>
+      <a href="#secrets"><span class="n">7</span> Secrets GitHub</a>
+      <a href="#deploy"><span class="n">8</span> Primeiro deploy</a>
+      <a href="#validar"><span class="n">9</span> Validar</a>
+      <a href="#dados"><span class="n">10</span> Popular dados</a>
+      <a href="#links"><span class="n">11</span> Atualizar links</a>
+      <a href="#postman"><span class="n">12</span> Publicar Postman</a>
+      <a href="#checklist"><span class="n">13</span> Checklist final</a>
+      <a href="#problemas"><span class="n">!</span> Problemas</a>
+      <a href="#custos"><span class="n">$</span> Custos</a>
+    </nav>
+
+    <div class="sidebar-actions">
+      <button class="side-btn" type="button" onclick="window.print()">Imprimir / salvar PDF</button>
+      <button class="side-btn" type="button" id="resetBtn">Resetar checklist</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="hero" id="visao">
+      <p class="kicker">Passo a passo · Caixa Fácil na AWS</p>
+      <h1>Do zero ao projeto no ar.</h1>
+      <p>Você já criou a conta AWS. Este guia leva você da instância vazia até produção, staging, Zabbix, Grafana e Postman funcionando. Tempo estimado: <b>30 a 45 minutos</b> (a primeira subida baixa imagens Docker).</p>
+      <div class="hero-meta">
+        <span class="pill on">Conta AWS pronta</span>
+        <span class="pill">Repositório pronto</span>
+        <span class="pill">Docker + CI/CD prontos</span>
+        <span class="pill">Dados de demonstração prontos</span>
+      </div>
+    </section>
+
+    <div class="card" style="margin-top:18px;">
+      <h3>O que já está pronto</h3>
+      <div class="grid-3" style="margin-top:10px;">
+        <div><span class="tag green">Aplicação</span><p class="tiny muted" style="margin-top:5px;">Front React, API Node, PostgreSQL, import/export JSON e dados fictícios.</p></div>
+        <div><span class="tag green">Docker</span><p class="tiny muted" style="margin-top:5px;">Compose de produção, staging, banco e monitoramento; healthchecks e limites.</p></div>
+        <div><span class="tag green">CI/CD</span><p class="tiny muted" style="margin-top:5px;">Workflows de testes e deploy para staging/master; scripts de setup idempotentes.</p></div>
+        <div><span class="tag green">Monitoramento</span><p class="tiny muted" style="margin-top:5px;">Zabbix, Grafana, Prometheus, exporter Docker e dashboards provisionados.</p></div>
+        <div><span class="tag green">Postman</span><p class="tiny muted" style="margin-top:5px;">17 requests, 38 asserções, environments local/AWS e guia de publicação.</p></div>
+        <div><span class="tag green">Apresentação</span><p class="tiny muted" style="margin-top:5px;">Slides HTML com notas do apresentador e roteiro falado em docs/APRESENTACAO.md.</p></div>
+      </div>
+    </div>
+
+    <section class="section" id="antes">
+      <div class="section-head">
+        <span class="step-num">1</span>
+        <div><h2>Antes de começar</h2><p>Confira se você tem tudo à mão.</p></div>
+      </div>
+      <div class="card">
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox" data-task="t1" /><span><b>Conta AWS ativa</b> e logada no console (região <b>São Paulo — sa-east-1</b>).</span></label>
+          <label class="check-item"><input type="checkbox" data-task="t2" /><span><b>Chave SSH .pem</b> criada. Se ainda não criou, o passo 3 mostra como criar durante a EC2.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="t3" /><span><b>Git e Node.js 22</b> instalados no seu PC. Teste com <code>git --version</code> e <code>node -v</code>.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="t4" /><span><b>Repositório no GitHub</b>: <a href="https://github.com/ThiagojFalcao/caixa-facil" target="_blank" rel="noreferrer">ThiagojFalcao/caixa-facil</a>.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="t5" /><span><b>GitHub CLI (opcional)</b>, se quiser configurar secrets por comando: <code>gh auth status</code>.</span></label>
+        </div>
+        <div class="callout tip" style="margin-top:14px;">
+          <div><strong>Dica de tempo</strong>Se você tem pressa: crie a EC2, rode o setup e configure os secrets. O resto é validação. A primeira subida pode levar 8–12 minutos por causa do download das imagens.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="orcamento">
+      <div class="section-head">
+        <span class="step-num">2</span>
+        <div><h2>Alerta de custo (2 minutos)</h2><p>Evita sustos caso a instância fique ligada sem querer.</p></div>
+      </div>
+      <div class="card">
+        <ol style="margin:0; padding-left:20px; font-size:13px;">
+          <li>No console AWS, abra <b>Billing and Cost Management → Budgets</b>.</li>
+          <li>Clique em <b>Create budget</b> → <b>Cost budget</b>.</li>
+          <li>Defina <b>US$ 5</b> por mês e adicione seu e-mail para alerta em 80% e 100%.</li>
+          <li>Salve. Se preferir, pule: a instância será parada após a apresentação.</li>
+        </ol>
+        <div class="callout info" style="margin-top:12px;">
+          <div><strong>Custo esperado</strong>t3.small em São Paulo ≈ US$ 0,03/hora. Para dois dias, menos de US$ 2. O free tier/créditos da conta nova devem cobrir; o alerta é só uma rede de segurança.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ec2">
+      <div class="section-head">
+        <span class="step-num">3</span>
+        <div><h2>Criar a instância EC2</h2><p>É a máquina de produção. Leva ~8 minutos no console.</p></div>
+      </div>
+      <div class="card">
+        <ol style="margin:0; padding-left:20px; font-size:13px;">
+          <li>Abra <b>EC2 → Instances → Launch instance</b>.</li>
+          <li><b>Name:</b> <code>caixa-facil</code>.</li>
+          <li><b>AMI:</b> Ubuntu Server 24.04 LTS (HVM), 64-bit (x86).</li>
+          <li><b>Instance type:</b> <code>t3.small</code> (2 vCPU, 2 GB). Não use t3.micro com toda a stack.</li>
+          <li><b>Key pair:</b> selecione a sua chave ou clique em <b>Create new key pair</b> → RSA → <code>.pem</code>. Guarde o arquivo; ele não pode ser baixado de novo.</li>
+          <li><b>Network settings:</b> VPC padrão, Auto-assign public IP <b>Enable</b>, Security group novo com as regras abaixo.</li>
+          <li><b>Storage:</b> 20 GiB, gp3.</li>
+          <li>Clique em <b>Launch instance</b>.</li>
+        </ol>
+
+        <h3 style="margin-top:18px;">Regras do Security Group</h3>
+        <table>
+          <thead><tr><th>Tipo</th><th>Porta</th><th>Origem</th><th>Para quê</th></tr></thead>
+          <tbody>
+            <tr><td>SSH</td><td>22</td><td><b>My IP</b></td><td>Administração</td></tr>
+            <tr><td>HTTP</td><td>80</td><td>0.0.0.0/0</td><td>Produção</td></tr>
+            <tr><td>Custom TCP</td><td>8080</td><td>0.0.0.0/0</td><td>Staging</td></tr>
+            <tr><td>Custom TCP</td><td>8081</td><td>0.0.0.0/0</td><td>Zabbix</td></tr>
+            <tr><td>Custom TCP</td><td>3000</td><td>0.0.0.0/0</td><td>Grafana</td></tr>
+          </tbody>
+        </table>
+        <div class="callout warn" style="margin-top:12px;">
+          <div><strong>Não libere a porta 5432.</strong>O PostgreSQL fica somente na rede interna Docker. O Security Group não precisa dela.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ip">
+      <div class="section-head">
+        <span class="step-num">4</span>
+        <div><h2>Elastic IP (IP fixo)</h2><p>Sem isso, o IP muda quando a instância é parada e os secrets quebram.</p></div>
+      </div>
+      <div class="card">
+        <ol style="margin:0; padding-left:20px; font-size:13px;">
+          <li>Em <b>EC2 → Elastic IPs</b>, clique em <b>Allocate Elastic IP address</b> → <b>Allocate</b>.</li>
+          <li>Selecione o IP → <b>Actions → Associate Elastic IP address</b>.</li>
+          <li>Associe à instância <code>caixa-facil</code>.</li>
+          <li><b>Anote o IP.</b> Ele será usado em todos os links, nos secrets e na apresentação.</li>
+        </ol>
+        <div class="callout tip" style="margin-top:12px;">
+          <div><strong>Guarde em um lugar fácil</strong>Ex.: no bloco de notas: <code>IP = 18.xxx.xxx.xxx</code>. Você vai usar esse valor umas 10 vezes.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ssh">
+      <div class="section-head">
+        <span class="step-num">5</span>
+        <div><h2>Conectar por SSH</h2><p>No Windows, ajuste a permissão do .pem antes.</p></div>
+      </div>
+      <div class="card">
+        <h3>Windows PowerShell</h3>
+        <div class="cmd-wrap">
+          <pre class="cmd"><span class="c"># ajuste o caminho do seu .pem</span>
+icacls "C:\caminho\caixa-facil-key.pem" /inheritance:r
+icacls "C:\caminho\caixa-facil-key.pem" /grant:r "$($env:USERNAME):(R)"
+ssh -i "C:\caminho\caixa-facil-key.pem" ubuntu@SEU_IP</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <h3 style="margin-top:14px;">Linux / macOS</h3>
+        <div class="cmd-wrap">
+          <pre class="cmd">chmod 400 caixa-facil-key.pem
+ssh -i caixa-facil-key.pem ubuntu@SEU_IP</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <p class="small muted" style="margin-top:10px;">Na primeira conexão, digite <code>yes</code> para confiar no host. O usuário é <code>ubuntu</code>, não <code>root</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="setup">
+      <div class="section-head">
+        <span class="step-num">6</span>
+        <div><h2>Provisionar tudo com um comando</h2><p>Já dentro da VM, clone o repositório e rode o script.</p></div>
+      </div>
+      <div class="card">
+        <div class="cmd-wrap">
+          <pre class="cmd">git clone https://github.com/ThiagojFalcao/caixa-facil.git /tmp/caixa-facil
+sudo bash /tmp/caixa-facil/scripts/setup-server.sh</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <p class="small muted">O script é idempotente. Se algo falhar, rode de novo. Ele demora alguns minutos na primeira vez.</p>
+        <h3 style="margin-top:16px;">O que ele faz</h3>
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <ul class="small" style="margin:0; padding-left:18px;">
+              <li>Instala Docker, Git, Python, jq e Zabbix Agent 2.</li>
+              <li>Cria swap de 2 GB e ajusta o fuso para São Paulo.</li>
+              <li>Clona master em <code>/opt/caixa/prod</code> e <code>/opt/caixa/infra</code>; staging em <code>/opt/caixa/staging</code>.</li>
+            </ul>
+          </div>
+          <div>
+            <ul class="small" style="margin:0; padding-left:18px;">
+              <li>Gera senhas fortes para Postgres e Grafana em <code>.env</code> (fora do Git).</li>
+              <li>Sobe Postgres, Zabbix, Grafana, Prometheus, cAdvisor, Node Exporter e o exporter Docker.</li>
+              <li>Sobe produção (:80) e staging (:8080) e configura hosts/trigger no Zabbix.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout tip" style="margin-top:12px;">
+          <div><strong>Saída esperada</strong>No final ele imprime <b>Produção</b>, <b>Staging</b>, <b>Zabbix</b> e <b>Grafana</b>, além de salvar as credenciais em <code>/opt/caixa/ACESSOS.txt</code>.</div>
+        </div>
+        <div class="callout warn" style="margin-top:9px;">
+          <div><strong>Se o comando falhar</strong>Rode novamente: o script não duplica dados. Se o erro for de permissão em <code>/opt/caixa</code>, execute <code>sudo chown -R ubuntu:ubuntu /opt/caixa</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="secrets">
+      <div class="section-head">
+        <span class="step-num">7</span>
+        <div><h2>Configurar os secrets do GitHub</h2><p>O deploy usa SSH, não chaves da AWS.</p></div>
+      </div>
+      <div class="card">
+        <h3>Opção A — GitHub CLI (mais rápido)</h3>
+        <div class="cmd-wrap">
+          <pre class="cmd">gh secret set AWS_HOST --body "SEU_IP"
+gh secret set AWS_USER --body "ubuntu"
+Get-Content -Raw "C:\caminho\caixa-facil-key.pem" | gh secret set AWS_SSH_KEY</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <h3 style="margin-top:16px;">Opção B — pelo site</h3>
+        <p class="small">GitHub → repositório → <b>Settings → Secrets and variables → Actions → New repository secret</b>.</p>
+        <table style="margin-top:8px;">
+          <thead><tr><th>Nome</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td><code>AWS_HOST</code></td><td>IP do Elastic IP</td></tr>
+            <tr><td><code>AWS_USER</code></td><td><code>ubuntu</code></td></tr>
+            <tr><td><code>AWS_SSH_KEY</code></td><td>conteúdo completo do arquivo <code>.pem</code></td></tr>
+          </tbody>
+        </table>
+        <div class="callout info" style="margin-top:12px;">
+          <div><strong>Confira</strong>Em <b>Actions → Deploy Staging</b>, o passo "Verificar configuração da AWS" deve encontrar os três secrets. Sem eles, o deploy é ignorado com aviso.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="deploy">
+      <div class="section-head">
+        <span class="step-num">8</span>
+        <div><h2>Disparar o primeiro deploy</h2><p>Um commit vazio em cada branch já exercita o pipeline completo.</p></div>
+      </div>
+      <div class="card">
+        <h3>Staging</h3>
+        <div class="cmd-wrap">
+          <pre class="cmd">git checkout staging
+git pull
+git commit --allow-empty -m "chore: dispara deploy de staging"
+git push origin staging</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <p class="small muted">Acompanhe em <b>GitHub → Actions → Deploy Staging</b>. Ele testa, builda, entra por SSH, sobe os containers, valida o health e roda o smoke test.</p>
+
+        <h3 style="margin-top:16px;">Produção</h3>
+        <div class="cmd-wrap">
+          <pre class="cmd">git checkout master
+git pull
+git commit --allow-empty -m "chore: dispara deploy de produção"
+git push origin master</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <div class="callout tip" style="margin-top:12px;">
+          <div><strong>Já está no ar antes do pipeline</strong>O setup script já subiu as duas versões. O push serve para provar que o deploy automático funciona e deixar o workflow verde para a apresentação.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="validar">
+      <div class="section-head">
+        <span class="step-num">9</span>
+        <div><h2>Validar tudo</h2><p>Abra as URLs e rode os testes de ponta a ponta.</p></div>
+      </div>
+      <div class="card">
+        <table class="url-table">
+          <thead><tr><th>Serviço</th><th>URL</th><th>Login</th></tr></thead>
+          <tbody>
+            <tr><td>Produção</td><td><code>http://SEU_IP</code></td><td>—</td></tr>
+            <tr><td>Staging</td><td><code>http://SEU_IP:8080</code></td><td>—</td></tr>
+            <tr><td>Zabbix</td><td><code>http://SEU_IP:8081</code></td><td>Admin / zabbix</td></tr>
+            <tr><td>Grafana</td><td><code>http://SEU_IP:3000</code></td><td>admin / senha em <code>ACESSOS.txt</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:16px;">Smoke test (do seu PC)</h3>
+        <div class="cmd-wrap">
+          <pre class="cmd"><span class="c"># PowerShell</span>
+$env:BASE_URL = "http://SEU_IP:8080"
+node scripts/smoke-test.mjs</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <p class="small muted">Resultado esperado: <b>16 verificações OK — fluxo completo funcionando.</b></p>
+
+        <h3 style="margin-top:16px;">Zabbix (do seu PC)</h3>
+        <div class="cmd-wrap">
+          <pre class="cmd">$env:ZBX_URL = "http://SEU_IP:8081"
+python scripts/zabbix-check.py</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <p class="small muted">Devem aparecer os hosts de produção, staging e VM, o item de health e o trigger em OK.</p>
+
+        <div class="callout info" style="margin-top:12px;">
+          <div><strong>Senha do Grafana</strong>Na VM: <code>sudo cat /opt/caixa/ACESSOS.txt</code>. O usuário é <code>admin</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="dados">
+      <div class="section-head">
+        <span class="step-num">10</span>
+        <div><h2>Popular os dados de demonstração</h2><p>O banco de produção começa limpo (só o catálogo). O script cria um dia realista.</p></div>
+      </div>
+      <div class="card">
+        <p class="small">Rode <b>do seu PC</b>, com Node instalado:</p>
+        <div class="cmd-wrap">
+          <pre class="cmd">$env:BASE_URL = "http://SEU_IP"
+node scripts/seed-demo.mjs</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <p class="small muted">Cria dois turnos fechados (um com diferença de R$ 2,00) e deixa o caixa atual aberto com 5 vendas, sangria de R$ 30,00 e suprimento de R$ 20,00.</p>
+
+        <h3 style="margin-top:16px;">Se quiser resetar os dados</h3>
+        <div class="cmd-wrap">
+          <pre class="cmd"><span class="c"># dentro da VM</span>
+docker exec -i caixa-postgres psql -U postgres -d caixa_prod \
+  < /opt/caixa/prod/scripts/reset-demo.sql
+
+<span class="c"># depois, do seu PC, rode o seed de novo</span>
+node scripts/seed-demo.mjs</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <div class="callout warn" style="margin-top:12px;">
+          <div><strong>Atenção</strong>O reset apaga vendas, sessões e produtos, mas não é executado automaticamente. Use apenas se quiser limpar a demonstração.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="links">
+      <div class="section-head">
+        <span class="step-num">11</span>
+        <div><h2>Atualizar os links do projeto</h2><p>Troque o placeholder pelo IP real no README, docs, apresentação e Postman.</p></div>
+      </div>
+      <div class="card">
+        <p class="small">No PowerShell, a partir da pasta do projeto:</p>
+        <div class="cmd-wrap">
+          <pre class="cmd">$ip = "SEU_IP"
+$arquivos = @(
+  "README.md",
+  "docs\CHECKLIST.md",
+  "docs\DEPLOY_AWS.md",
+  "apresentacao\index.html",
+  "postman\CaixaFacil-AWS.postman_environment.json"
+)
+foreach ($arquivo in $arquivos) {
+  if (Test-Path $arquivo) {
+    (Get-Content $arquivo -Raw).Replace("SEU_IP_PUBLICO", $ip).Replace("SEU_IP", $ip) |
+      Set-Content $arquivo -NoNewline
+  }
+}
+Write-Host "Links atualizados para $ip"</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+        <p class="small muted">Se preferir, edite manualmente os arquivos. O Postman também pode ser ajustado pela interface, no environment <b>Caixa Fácil — AWS</b>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="postman">
+      <div class="section-head">
+        <span class="step-num">12</span>
+        <div><h2>Publicar a documentação do Postman</h2><p>Requisito do professor: API documentada.</p></div>
+      </div>
+      <div class="card">
+        <ol style="margin:0; padding-left:20px; font-size:13px;">
+          <li>Abra o Postman e importe <code>postman/CaixaFacil.postman_collection.json</code> e <code>postman/CaixaFacil-AWS.postman_environment.json</code>.</li>
+          <li>Edite o environment AWS para <code>http://SEU_IP</code> (produção) ou <code>http://SEU_IP:8080</code> (staging).</li>
+          <li>Rode a collection: <b>Run → Run Caixa Fácil — API DevOps</b>. Confira 0 falhas.</li>
+          <li>Na collection, clique em <b>... → Publish docs</b>.</li>
+          <li>Copie o link público e cole no README, no checklist e no Teams.</li>
+        </ol>
+        <div class="cmd-wrap" style="margin-top:12px;">
+          <pre class="cmd"><span class="c"># alternativa por linha de comando</span>
+npx newman run postman/CaixaFacil.postman_collection.json `
+  -e postman/CaixaFacil-AWS.postman_environment.json `
+  --working-dir .</pre>
+          <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="checklist">
+      <div class="section-head">
+        <span class="step-num">13</span>
+        <div><h2>Checklist final antes de apresentar</h2><p>Marque tudo e respire.</p></div>
+      </div>
+      <div class="card">
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox" data-task="c1" /><span>Produção abre em <code>http://SEU_IP</code> e mostra o caixa aberto com dados.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="c2" /><span>Staging abre em <code>http://SEU_IP:8080</code> com versão diferente no rodapé.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="c3" /><span>Fluxo completo ensaiado: abrir → vender → sangria → fechar → exportar JSON.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="c4" /><span>Workflow <b>Deploy Staging</b> e <b>Deploy Produção</b> verdes no GitHub Actions.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="c5" /><span>Zabbix mostra os hosts e o item de health com valor <code>"status":"ok"</code>.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="c6" /><span>Grafana mostra os dashboards de contêineres e host com dados.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="c7" /><span>Collection Postman roda com 0 falhas e a documentação foi publicada.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="c8" /><span>Slides atualizados com o IP real e abertos em tela cheia; notas testadas com N.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="c9" /><span>Plano B: prints das telas e vídeo curto salvos no notebook.</span></label>
+          <label class="check-item"><input type="checkbox" data-task="c10" /><span>Documentação enviada no Teams.</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="problemas">
+      <div class="section-head">
+        <span class="step-num">!</span>
+        <div><h2>Se algo der errado</h2><p>Os problemas mais comuns e a solução rápida.</p></div>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Sintoma</th><th>Causa provável</th><th>Solução</th></tr></thead>
+          <tbody>
+            <tr><td><code>Permission denied (publickey)</code></td><td>Permissão do .pem ou usuário errado</td><td>Use <code>ubuntu</code>; no Windows, <code>icacls</code>; no Linux, <code>chmod 400</code>.</td></tr>
+            <tr><td>Site retorna 502</td><td>API ainda subindo ou banco indisponível</td><td><code>cd /opt/caixa/prod &amp;&amp; docker compose -f deploy/docker-compose.app.yml logs --tail=100</code></td></tr>
+            <tr><td>Deploy falha em "Verificar configuração"</td><td>Secrets ausentes</td><td>Configure <code>AWS_HOST</code>, <code>AWS_USER</code> e <code>AWS_SSH_KEY</code>.</td></tr>
+            <tr><td>Deploy falha no <code>git fetch</code></td><td>Dono dos arquivos em <code>/opt/caixa</code></td><td><code>sudo chown -R ubuntu:ubuntu /opt/caixa</code></td></tr>
+            <tr><td>Zabbix não abre</td><td>Security Group sem 8081</td><td>Adicione a regra de entrada.</td></tr>
+            <tr><td>Grafana sem dados</td><td>Prometheus ainda coletando</td><td>Aguarde 30–60 s e recarregue; confira <code>docker ps</code>.</td></tr>
+            <tr><td>Disco cheio</td><td>Imagens antigas</td><td><code>docker image prune -af</code></td></tr>
+            <tr><td>VM lenta</td><td>Pouca RAM</td><td><code>swapon --show</code>; confira <code>docker stats</code>; confirme t3.small.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="custos">
+      <div class="section-head">
+        <span class="step-num">$</span>
+        <div><h2>Custos e limpeza</h2><p>Depois da apresentação, pare a instância.</p></div>
+      </div>
+      <div class="card">
+        <div class="grid-3">
+          <div><span class="tag green">t3.small</span><p class="tiny muted" style="margin-top:5px;">≈ US$ 0,03/hora em São Paulo.</p></div>
+          <div><span class="tag blue">20 GB gp3</span><p class="tiny muted" style="margin-top:5px;">≈ US$ 1,60/mês.</p></div>
+          <div><span class="tag orange">Elastic IP</span><p class="tiny muted" style="margin-top:5px;">Gratuito enquanto associado a instância em execução.</p></div>
+        </div>
+        <div class="callout danger" style="margin-top:12px;">
+          <div><strong>Depois da apresentação</strong>EC2 → Instances → selecione <code>caixa-facil</code> → <b>Instance state → Stop</b>. Se não for usar mais, <b>Terminate</b> e libere o Elastic IP. Assim a conta não continua cobrando.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p><b>Caixa Fácil</b> · Guia de deploy AWS · Projeto DevOps 2026.</p>
+      <p>Repositório: <a href="https://github.com/ThiagojFalcao/caixa-facil" target="_blank" rel="noreferrer">github.com/ThiagojFalcao/caixa-facil</a> · Apresentação: <code>apresentacao/index.html</code> · Roteiro: <code>docs/APRESENTACAO.md</code></p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  const STORAGE_KEY = "caixa-facil-guia-aws-v1";
+  const tasks = [...document.querySelectorAll("[data-task]")];
+  const progressFill = document.getElementById("progressFill");
+  const progressLabel = document.getElementById("progressLabel");
+  const progressCount = document.getElementById("progressCount");
+
+  function saved() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+    catch { return {}; }
+  }
+
+  function persist() {
+    const state = {};
+    tasks.forEach((task) => { state[task.dataset.task] = task.checked; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function updateProgress() {
+    const done = tasks.filter((task) => task.checked).length;
+    const percent = Math.round((done / tasks.length) * 100);
+    progressFill.style.width = `${percent}%`;
+    progressLabel.textContent = `${percent}%`;
+    progressCount.textContent = `${done} de ${tasks.length} passos`;
+    tasks.forEach((task) => {
+      task.closest(".check-item")?.classList.toggle("done", task.checked);
+    });
+  }
+
+  const state = saved();
+  tasks.forEach((task) => {
+    task.checked = Boolean(state[task.dataset.task]);
+    task.addEventListener("change", () => { persist(); updateProgress(); });
+  });
+  updateProgress();
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!confirm("Resetar o checklist deste guia?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    tasks.forEach((task) => { task.checked = false; });
+    updateProgress();
+  });
+
+  // Copiar comandos
+  document.querySelectorAll(".copy").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const pre = button.parentElement.querySelector("pre");
+      if (!pre) return;
+      const text = pre.innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      button.classList.add("done");
+      button.textContent = "✓";
+      setTimeout(() => { button.classList.remove("done"); button.textContent = "⧉"; }, 1600);
+    });
+  });
+
+  // Destacar seção atual no menu
+  const sections = [...document.querySelectorAll(".section, #visao")];
+  const links = [...document.querySelectorAll(".nav a")];
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      links.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`));
+    });
+  }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+  sections.forEach((section) => observer.observe(section));
+
+  // Suavizar no mobile quando o menu não é fixo
+  if (window.innerWidth < 900) {
+    links.forEach((link) => link.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }));
+  }
+</script>
+</body>
+</html>

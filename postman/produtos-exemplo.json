@@ -1,0 +1,10 @@
+{
+  "exportado_em": "2026-12-07T12:00:00.000Z",
+  "total": 4,
+  "produtos": [
+    { "nome": "Cappuccino Postman", "preco": 11.5 },
+    { "nome": "Croissant Postman", "preco": 9.0 },
+    { "nome": "Chá gelado Postman", "preco": 7.5 },
+    { "nome": "Cookie Postman", "preco": 6.0 }
+  ]
+}
