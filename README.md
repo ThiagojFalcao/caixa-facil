@@ -291,7 +291,7 @@ O mapa completo dos requisitos com evidências está em [docs/CHECKLIST.md](docs
 
 Abra [`apresentacao/index.html`](apresentacao/index.html) no navegador. Use as setas do teclado para navegar, `N` para exibir as notas do apresentador e `F` para tela cheia. O roteiro falado também está em [docs/APRESENTACAO.md](docs/APRESENTACAO.md).
 
-O passo a passo completo para colocar a aplicação na AWS está em [`guia-aws/index.html`](guia-aws/index.html), com checklist interativo, comandos copiáveis e troubleshooting.
+O passo a passo completo para colocar a aplicação na AWS está em [`guia-aws/index.html`](guia-aws/index.html), com checklist interativo, comandos copiáveis e troubleshooting. Para o roteiro de retomada, veja [`COMECE_AQUI.md`](COMECE_AQUI.md).
 
 ## Equipe
 
