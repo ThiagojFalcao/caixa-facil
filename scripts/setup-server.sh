@@ -69,6 +69,12 @@ Server=127.0.0.1,172.16.0.0/12,10.0.0.0/8
 ServerActive=127.0.0.1:10051
 Hostname=caixa-vm
 EOF
+# O pacote do agente nem sempre inclui o diretório de drop-ins; garante os valores no arquivo principal.
+AGENT_CONF=/etc/zabbix/zabbix_agent2.conf
+sed -i 's/^Server=.*/Server=127.0.0.1,172.16.0.0\/12,10.0.0.0\/8/' "$AGENT_CONF"
+sed -i 's/^ServerActive=.*/ServerActive=127.0.0.1:10051/' "$AGENT_CONF"
+sed -i 's/^Hostname=.*/Hostname=caixa-vm/' "$AGENT_CONF"
+grep -q '^Include=/etc/zabbix/zabbix_agent2.conf.d' "$AGENT_CONF" || echo 'Include=/etc/zabbix/zabbix_agent2.conf.d/*.conf' >> "$AGENT_CONF"
 systemctl enable zabbix-agent2 >/dev/null 2>&1 || true
 systemctl restart zabbix-agent2 >/dev/null 2>&1 || true
 
