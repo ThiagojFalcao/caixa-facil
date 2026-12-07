@@ -172,8 +172,8 @@ done
 
 echo "Configurando hosts e triggers no Zabbix..."
 ZBX_URL=http://localhost:8081 python3 "$BASE_DIR/infra/scripts/zabbix-bootstrap.py" \
-  --prod-host prod-web \
-  --staging-host staging-web \
+  --prod-host host.docker.internal:80 \
+  --staging-host host.docker.internal:8080 \
   --vm-host host.docker.internal || echo "AVISO: configure o Zabbix manualmente."
 
 # O usuário ubuntu precisa conseguir dar git fetch/docker compose nos deploys.

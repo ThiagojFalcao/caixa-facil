@@ -230,7 +230,7 @@ def main():
     args = parser.parse_args()
 
     if args.local:
-        args.prod_host = "local-web"
+        args.prod_host = "host.docker.internal:8088"
         args.staging_host = None
         args.skip_agent = True
 
