@@ -8,7 +8,7 @@
 
 ## Veredito
 
-O projeto está **no ar e validado de ponta a ponta na AWS**. Produção, staging, PostgreSQL, Zabbix, Grafana, pipelines de deploy e collection do Postman estão funcionando. A execução do Postman está compartilhada; faltam apenas subir o material no Teams e parar a instância após a apresentação.
+O projeto está **no ar e validado de ponta a ponta na AWS**. Produção, staging, PostgreSQL, Zabbix, Grafana, pipelines de deploy e collection do Postman estão funcionando. A documentação está publicada em <https://caixa-facil-api.docs.buildwithfern.com>; faltam apenas subir o material no Teams e parar a instância após a apresentação.
 
 ## Evidências de validação
 
@@ -44,7 +44,7 @@ O projeto está **no ar e validado de ponta a ponta na AWS**. Produção, stagin
 | Zabbix monitorando | ✅ | 2 health checks + agente + triggers |
 | Grafana com containers | ✅ | Dashboards provisionados + Docker Exporter |
 | Postman testes | ✅ | Collection reexecutável |
-| Postman documentação | ✅ | Collection + [collection pública](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json) |
+| Postman documentação | ✅ | [Docs Site público](https://caixa-facil-api.docs.buildwithfern.com) + [collection](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json) |
 | Apresentação + Teams | ⏳ | Slides prontos; subir no Teams |
 
 ## Dados de demonstração
@@ -66,14 +66,14 @@ Script: `scripts/seed-demo.mjs` · reset: `scripts/reset-demo.sql`.
 | Instância ficar ligada | Parar em EC2 → Instance state → Stop |
 | Falta de dados na demo | Produção já populada; reset/seed disponíveis |
 | Internet falhar na sala | Screenshots, stack local e prints dos workflows |
-| Postman não publicado | Collection pública no link do README; Docs Site opcional |
+| Postman não publicado | Docs Site público no ar; collection também pública no README |
 | Custo inesperado | Budget de US$ 5 + instância parada após a apresentação |
 
 ## O que falta para fechar 100%
 
 1. Subir `apresentacao/index.html`, o PDF e o link do repositório no Teams.
 2. Parar a instância após a apresentação.
-3. Opcional: publicar o Docs Site do Postman (o run já está compartilhado).
+3. O **Docs Site** do Postman já está publicado em <https://caixa-facil-api.docs.buildwithfern.com>.
 4. Opcional: remover a regra SSH `0.0.0.0/0` e restringir ao seu IP.
 
 Tudo isso está detalhado em `guia-aws/index.html`.
