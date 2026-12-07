@@ -425,7 +425,7 @@ sudo bash /tmp/caixa-facil/scripts/setup-server.sh</pre>
         <div class="cmd-wrap">
           <pre class="cmd">gh secret set AWS_HOST --body "SEU_IP"
 gh secret set AWS_USER --body "ubuntu"
-Get-Content -Raw "C:\caminho\caixa-facil-key.pem" | gh secret set AWS_SSH_KEY</pre>
+(Get-Content -Raw "C:\caminho\caixa-facil-key.pem") -replace "`r", "" | gh secret set AWS_SSH_KEY</pre>
           <button class="copy" type="button" aria-label="Copiar comando">⧉</button>
         </div>
         <h3 style="margin-top:16px;">Opção B — pelo site</h3>
@@ -675,9 +675,13 @@ npx newman run postman/CaixaFacil.postman_collection.json `
   }
 
   function persist() {
-    const state = {};
-    tasks.forEach((task) => { state[task.dataset.task] = task.checked; });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      const state = {};
+      tasks.forEach((task) => { state[task.dataset.task] = task.checked; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Navegadores em modo privado podem bloquear o localStorage.
+    }
   }
 
   function updateProgress() {

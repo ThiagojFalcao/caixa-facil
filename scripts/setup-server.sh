@@ -135,7 +135,7 @@ fi
 
 echo "Subindo infraestrutura (Postgres, Zabbix, Grafana, Prometheus)..."
 cd "$BASE_DIR/infra"
-docker compose --env-file .env up -d
+docker compose --env-file .env up -d --build
 
 echo "Aguardando o PostgreSQL e o Zabbix..."
 for _ in $(seq 1 60); do

@@ -100,7 +100,7 @@ O deploy usa SSH, não chaves da AWS. Configure três secrets no repositório:
 ```bash
 gh secret set AWS_HOST --body "SEU_IP"
 gh secret set AWS_USER --body "ubuntu"
-gh secret set AWS_SSH_KEY < "C:\caminho\caixa-facil-key.pem"
+(Get-Content -Raw "C:\caminho\caixa-facil-key.pem") -replace "`r", "" | gh secret set AWS_SSH_KEY
 ```
 
 ### Pelo site
