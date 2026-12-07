@@ -23,7 +23,7 @@ A tabela segue **a ordem e a pontuação do enunciado**. Cada linha aponta para 
 | 5 | **Máquina de produção na AWS** (ou nuvem similar) | **1,0** | EC2 `caixa-facil` (t3.small, Ubuntu 24.04, us-east-2) + Elastic IP `77.112.137.230` + Security Group | ✅ |
 | 6 | Atualizações em **Staging e Master** atualizam a aplicação na AWS | **1,0** | GitHub Actions com SSH: staging → `:8080`; master → `:80`; `git reset`, Compose, health check e smoke test no staging | ✅ |
 | 7 | **Monitoramento** com Zabbix via Docker e Grafana para gráficos/contêineres | **2,0** | Zabbix server/web em Docker + agente na VM; 3 hosts, health check e trigger; Grafana + Prometheus + cAdvisor + Node Exporter + Docker Exporter | ✅ |
-| 8 | **Postman** para testes de API e documentação | **1,0** | Collection com 17 requisições, 38 asserções e 0 falhas; environment AWS Staging; pastas documentadas e testes automatizados | ✅ |
+| 8 | **Postman** para testes de API e documentação | **1,0** | Collection com 17 requisições, 38 asserções e 0 falhas; environment AWS Staging; [execução compartilhada no Postman](https://thiagojfalcao-930933.postman.co/workspace/Thiago's-Workspace~52e17343-d3b3-49ba-80ed-2a25b39fb59c/run/60762538-57eea55c-71c3-4aa6-bac8-b68e312890f5?action=share&creator=60762538&active-environment=60762538-0c4c90a2-aff0-46dd-8c57-3cfdd1af6ae4) | ✅ |
 | | **Total** | **10,0** | Todos os requisitos técnicos implementados e validados | **10,0/10,0** |
 
 > A collection do Postman está no repositório com descrições e testes. Para gerar o **link público do Docs Site** (opcional), abra a collection no Postman e clique em **Publish docs site**; o passo a passo está em [docs/POSTMAN.md](docs/POSTMAN.md).
@@ -230,6 +230,8 @@ assertions: 38 failed: 0
 average response time: 137ms
 ```
 
+**Execução compartilhada no Postman:** [abrir o run 17/38/0](https://thiagojfalcao-930933.postman.co/workspace/Thiago's-Workspace~52e17343-d3b3-49ba-80ed-2a25b39fb59c/run/60762538-57eea55c-71c3-4aa6-bac8-b68e312890f5?action=share&creator=60762538&active-environment=60762538-0c4c90a2-aff0-46dd-8c57-3cfdd1af6ae4)
+
 A collection é reexecutável: se o caixa estiver aberto, ela reaproveita a sessão, registra os movimentos/venda e fecha ao final. O teste de importação usa o arquivo [postman/produtos-exemplo.json](postman/produtos-exemplo.json).
 
 Reprodução:
@@ -301,4 +303,11 @@ A produção está com o caixa aberto e os dados de demonstração. **Não rode 
 
 ## Equipe
 
-Trabalho final de DevOps — 2026. Equipe de 5 integrantes.
+Trabalho final de DevOps — 2026.
+
+| Integrante | Matrícula |
+|---|---|
+| Marcio Maycom | 01607574 |
+| Thiago José Falcão de Freitas | 01597267 |
+| João Pedro Nunes de França | 01626444 |
+| Ingryd Vitoria de Araújo Barbosa | 01642893 |
