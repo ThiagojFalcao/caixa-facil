@@ -20,7 +20,7 @@ Use este documento para conferir a entrega e montar o material do Teams. Deploy 
 | 12 | Zabbix monitorando o ambiente | ✅ | Host HTTP + host da VM; trigger `API de produção indisponível`; `scripts/zabbix-check.py` |
 | 13 | Grafana para gráficos e contêineres | ✅ | Dashboards provisionados `caixa-containers` e `caixa-host`; Prometheus + Docker Exporter + cAdvisor + Node Exporter |
 | 14 | Postman com testes de API | ✅ | Collection com 17 requests e 38 asserções; Newman 0 falhas |
-| 15 | Postman como documentação da API | ✅ | Collection documentada + [execução compartilhada 17/38/0](https://thiagojfalcao-930933.postman.co/workspace/Thiago's-Workspace~52e17343-d3b3-49ba-80ed-2a25b39fb59c/run/60762538-57eea55c-71c3-4aa6-bac8-b68e312890f5?action=share&creator=60762538&active-environment=60762538-0c4c90a2-aff0-46dd-8c57-3cfdd1af6ae4) |
+| 15 | Postman como documentação da API | ✅ | Collection documentada + [collection pública 17/38/0](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json) |
 | 16 | Apresentação em sala + documentação no Teams | ⏳ | `apresentacao/index.html`, `guia-aws/index.html`, `docs/APRESENTACAO.md`; upload no Teams |
 | 17 | Dados fictícios para demonstração | ✅ | `scripts/seed-demo.mjs` criou 2 turnos fechados + caixa aberto com 5 vendas, sangria e suprimento |
 
@@ -58,7 +58,7 @@ average response time: 137ms
 
 Arquivo: `postman/CaixaFacil.postman_collection.json`.
 
-**Execução compartilhada:** [abrir o run 17/38/0 no Postman](https://thiagojfalcao-930933.postman.co/workspace/Thiago's-Workspace~52e17343-d3b3-49ba-80ed-2a25b39fb59c/run/60762538-57eea55c-71c3-4aa6-bac8-b68e312890f5?action=share&creator=60762538&active-environment=60762538-0c4c90a2-aff0-46dd-8c57-3cfdd1af6ae4)
+**Collection pública:** [abrir a collection no GitHub no Postman](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json)
 
 ### Containers locais
 
@@ -135,7 +135,7 @@ Script: `scripts/seed-demo.mjs` · reset: `scripts/reset-demo.sql`.
 - Staging: `http://77.112.137.230:8080`
 - Zabbix: `http://77.112.137.230:8081`
 - Grafana: `http://77.112.137.230:3000`
-- Documentação Postman: [execução compartilhada 17/38/0](https://thiagojfalcao-930933.postman.co/workspace/Thiago's-Workspace~52e17343-d3b3-49ba-80ed-2a25b39fb59c/run/60762538-57eea55c-71c3-4aa6-bac8-b68e312890f5?action=share&creator=60762538&active-environment=60762538-0c4c90a2-aff0-46dd-8c57-3cfdd1af6ae4)
+- Documentação Postman: [collection pública 17/38/0](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json)
 - Apresentação HTML: `apresentacao/index.html`
 - Guia de deploy: `guia-aws/index.html`
 - Roteiro: `docs/APRESENTACAO.md`

@@ -44,7 +44,7 @@ O projeto está **no ar e validado de ponta a ponta na AWS**. Produção, stagin
 | Zabbix monitorando | ✅ | 2 health checks + agente + triggers |
 | Grafana com containers | ✅ | Dashboards provisionados + Docker Exporter |
 | Postman testes | ✅ | Collection reexecutável |
-| Postman documentação | ✅ | Collection + [execução compartilhada](https://thiagojfalcao-930933.postman.co/workspace/Thiago's-Workspace~52e17343-d3b3-49ba-80ed-2a25b39fb59c/run/60762538-57eea55c-71c3-4aa6-bac8-b68e312890f5?action=share&creator=60762538&active-environment=60762538-0c4c90a2-aff0-46dd-8c57-3cfdd1af6ae4) |
+| Postman documentação | ✅ | Collection + [collection pública](https://raw.githubusercontent.com/ThiagojFalcao/caixa-facil/master/postman/CaixaFacil.postman_collection.json) |
 | Apresentação + Teams | ⏳ | Slides prontos; subir no Teams |
 
 ## Dados de demonstração
@@ -66,7 +66,7 @@ Script: `scripts/seed-demo.mjs` · reset: `scripts/reset-demo.sql`.
 | Instância ficar ligada | Parar em EC2 → Instance state → Stop |
 | Falta de dados na demo | Produção já populada; reset/seed disponíveis |
 | Internet falhar na sala | Screenshots, stack local e prints dos workflows |
-| Postman não publicado | Execução compartilhada no link do README; Docs Site opcional |
+| Postman não publicado | Collection pública no link do README; Docs Site opcional |
 | Custo inesperado | Budget de US$ 5 + instância parada após a apresentação |
 
 ## O que falta para fechar 100%
