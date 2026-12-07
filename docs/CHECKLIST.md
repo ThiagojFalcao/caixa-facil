@@ -76,8 +76,8 @@ caixa-node-exporter  up
 ### AWS — deploy validado
 
 ```text
-Produção:  http://77.112.137.230       → ambiente=production, versão=f090aba
-Staging:   http://77.112.137.230:8080  → ambiente=staging, versão=addf0e9
+Produção:  http://77.112.137.230       → ambiente=production
+Staging:   http://77.112.137.230:8080  → ambiente=staging
 Zabbix:    http://77.112.137.230:8081  → 3 hosts, health OK, agent.ping=1
 Grafana:   http://77.112.137.230:3000  → dashboards provisionados
 ```

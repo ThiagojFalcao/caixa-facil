@@ -14,8 +14,8 @@ O projeto está **no ar e validado de ponta a ponta na AWS**. Produção, stagin
 
 | Verificação | Resultado | Evidência |
 |---|---|---|
-| Produção | **200 OK**, `ambiente=production`, versão `f090aba` | `http://77.112.137.230/api/health` |
-| Staging | **200 OK**, `ambiente=staging`, versão `addf0e9` | `http://77.112.137.230:8080/api/health` |
+| Produção | **200 OK**, `ambiente=production` | `http://77.112.137.230/api/health` |
+| Staging | **200 OK**, `ambiente=staging` | `http://77.112.137.230:8080/api/health` |
 | Deploy Staging | **sucesso** com SSH, compose, health e smoke test | GitHub Actions |
 | Deploy Produção | **sucesso** com SSH, compose e health | GitHub Actions |
 | Testes do back-end | **7/7 passando** | `backend/test/`; `npm test` |

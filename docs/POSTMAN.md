@@ -6,14 +6,16 @@
 |---|---|
 | `postman/CaixaFacil.postman_collection.json` | Collection com 17 requisições e 38 asserções |
 | `postman/CaixaFacil-Local.postman_environment.json` | Environment local (`http://localhost:8088`) |
-| `postman/CaixaFacil-AWS.postman_environment.json` | Environment AWS (troque `SEU_IP_PUBLICO`) |
+| `postman/CaixaFacil-AWS.postman_environment.json` | Environment AWS Staging (`http://77.112.137.230:8080`) |
 | `postman/produtos-exemplo.json` | Arquivo usado no teste de upload |
 
 ## Importar no Postman
 
+> **Use o staging para os testes.** A collection abre e fecha o caixa; rodar contra a produção alteraria os dados da demonstração.
+
 1. Abra o Postman.
-2. **Import** → arraste a collection e o environment local.
-3. Selecione o environment **Caixa Fácil — Local** no canto superior direito.
+2. **Import** → arraste a collection e o environment desejado.
+3. Selecione o environment **Caixa Fácil — Local** (`http://localhost:8088`) ou **Caixa Fácil — AWS Staging** (`http://77.112.137.230:8080`).
 4. Abra a pasta **01 — Produtos → Importar produtos (upload JSON)**.
 5. No campo `file`, selecione `postman/produtos-exemplo.json` (o Postman pode pedir para reencontrar o arquivo após a importação).
 6. Execute a collection na ordem: **Run → Run Caixa Fácil — API DevOps**.
@@ -44,7 +46,7 @@ requests: 17   failed: 0
 assertions: 38 failed: 0
 ```
 
-Para a AWS:
+Para a AWS (staging):
 
 ```bash
 npx newman run postman/CaixaFacil.postman_collection.json \
@@ -52,7 +54,7 @@ npx newman run postman/CaixaFacil.postman_collection.json \
   --working-dir .
 ```
 
-Antes, edite `baseUrl` no environment AWS para `http://SEU_IP` (produção) ou `http://SEU_IP:8080` (staging).
+O environment **Caixa Fácil — AWS Staging** já aponta para `http://77.112.137.230:8080`. A produção é `http://77.112.137.230` — use-a apenas se quiser testar contra ela, lembrando que a collection fecha o caixa ao final.
 
 ## Publicar a documentação
 
