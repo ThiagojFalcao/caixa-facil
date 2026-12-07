@@ -17,8 +17,8 @@ Instância EC2 `caixa-facil` em **us-east-2 (Ohio)**, Ubuntu 24.04, `t3.small`, 
 ## Evidências
 
 ```text
-Produção:  ambiente=production · versao=f090aba · db=ok
-Staging:   ambiente=staging    · versao=addf0e9 · db=ok
+Produção:  ambiente=production · db=ok
+Staging:   ambiente=staging    · db=ok
 Deploy:    GitHub Actions · SSH + compose + health check · sucesso
 Smoke CI:  staging · 16 verificações OK
 Postman:   17 requests · 38 assertions · 0 failures (contra a AWS)
@@ -31,7 +31,7 @@ Dados:     2 turnos fechados + caixa aberto com 5 vendas e R$ 164,50 esperados
 
 1. **Publicar a documentação do Postman** (a collection já roda; falta o link público).
    - Abra <https://web.postman.co>, importe `postman/CaixaFacil.postman_collection.json` e `postman/CaixaFacil-AWS.postman_environment.json`.
-   - O environment AWS já aponta para `http://77.112.137.230`.
+   - O environment AWS já aponta para o staging: `http://77.112.137.230:8080`.
    - Rode a collection (0 falhas) e clique em **Publish docs**.
    - Cole o link no README e no Teams.
 2. **Subir o material no Teams**: `apresentacao/index.html`, o PDF da apresentação, `guia-aws/index.html` e o link do repositório.
