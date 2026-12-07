@@ -205,6 +205,7 @@ def ensure_agent_host(group_id, technical, display, dns, port="10050"):
                     "type": 1,  # agente Zabbix
                     "main": 1,
                     "useip": 0,
+                    "ip": "",
                     "dns": dns,
                     "port": port,
                 }
